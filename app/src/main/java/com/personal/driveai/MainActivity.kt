@@ -169,7 +169,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
         }
 
-        webView.loadUrl("file:///android_asset/index.html")
+        val liveUrl = "https://kimgood11-cloud.github.io/my-drive-ai-apk/app/src/main/assets/index.html?v=" + System.currentTimeMillis()
+webView.loadUrl(liveUrl)
     }
 
     override fun onNewIntent(intent: Intent) {
