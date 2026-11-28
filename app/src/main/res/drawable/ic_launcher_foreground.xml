@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="24"
+        android:translateY="21.5"
+        android:scaleX="2.5"
+        android:scaleY="2.5">
+        <!-- 자동차 본체 -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M18.92,6.01C18.72,5.42 18.16,5 17.5,5h-11c-0.66,0 -1.21,0.42 -1.42,1.01L3,12v8c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-1h12v1c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-8l-2.08,-5.99z" />
+        <!-- 앞유리 -->
+        <path
+            android:fillColor="#1F4E78"
+            android:pathData="M6.85,7 L17.15,7 L18.23,10.5 L5.77,10.5 Z" />
+        <!-- 왼쪽 헤드라이트 -->
+        <path
+            android:fillColor="#2DD4BF"
+            android:pathData="M6.5,13.1 A1.4,1.4 0 1,1 6.5,15.9 A1.4,1.4 0 1,1 6.5,13.1 Z" />
+        <!-- 오른쪽 헤드라이트 -->
+        <path
+            android:fillColor="#2DD4BF"
+            android:pathData="M17.5,13.1 A1.4,1.4 0 1,1 17.5,15.9 A1.4,1.4 0 1,1 17.5,13.1 Z" />
+        <!-- 전면 그릴 -->
+        <path
+            android:fillColor="#1F4E78"
+            android:pathData="M9.5,14.0 L14.5,14.0 L14.5,15.2 L9.5,15.2 Z" />
+    </group>
+</vector>
