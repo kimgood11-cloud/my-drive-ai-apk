@@ -3,7 +3,9 @@ package com.personal.driveai
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.content.ActivityNotFoundException
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -15,16 +17,25 @@ import android.os.Environment
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
-import android.webkit.*
+import android.util.Base64
+import android.webkit.GeolocationPermissions
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -33,58 +44,31 @@ import java.util.Locale
 class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private lateinit var webView: WebView
-    private var filePathCallback: ValueCallback<Array<Uri>>? = null
-    private var cameraImageUri: Uri? = null
     private var tts: TextToSpeech? = null
-    private var ttsReady = false
-    private var currentSpeechMode = "memo"
-    private var pendingBtAlert = false
-    private var pageLoaded = false
+    private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingSpeechTarget: String = "memo"
+    private var fallbackLoaded: Boolean = false
 
-    private val allowedNaviSchemes = setOf("nmap", "kakaomap", "kakaonavi", "tmap")
-
-    private val fileChooserLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val uris: Array<Uri>? = if (result.resultCode == Activity.RESULT_OK) {
-            val dataUri = result.data?.data
-            when {
-                dataUri != null -> arrayOf(dataUri)
-                cameraImageUri != null -> arrayOf(cameraImageUri!!)
-                else -> null
-            }
-        } else {
-            null
-        }
-        filePathCallback?.onReceiveValue(uris)
-        filePathCallback = null
-        cameraImageUri = null
-    }
-
-    private val speechLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-            val text = matches?.firstOrNull() ?: ""
-            val escapedText = JSONObject.quote(text)
-            val escapedMode = JSONObject.quote(currentSpeechMode)
-            webView.post {
-                webView.evaluateJavascript(
-                    "window.onNativeSpeechResult && window.onNativeSpeechResult($escapedText, $escapedMode);",
-                    null
-                )
-            }
-        }
+    companion object {
+        private const val REQ_PERMISSIONS = 1001
+        private const val REQ_SPEECH = 1002
+        private const val REQ_FILE_CHOOSER = 1003
+        private const val REQ_PICK_FOLDER = 1004
+        private const val PREF_NAME = "drive_ai_prefs"
+        private const val KEY_FOLDER_URI = "saved_folder_uri"
+        private const val CHANNEL_ID = "drive_ai_bt_channel"
+        private const val LIVE_BASE_URL =
+            "https://kimgood11-cloud.github.io/my-drive-ai-apk/app/src/main/assets/index.html"
+        private const val LOCAL_FALLBACK_URL = "file:///android_asset/index.html"
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        pendingBtAlert = intent?.getBooleanExtra("from_bt_alert", false) == true
         tts = TextToSpeech(this, this)
-        requestRuntimePermissions()
+        requestAppPermissions()
+        createNotificationChannel()
 
         webView = WebView(this)
         setContentView(webView)
@@ -92,42 +76,72 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
+            databaseEnabled = true
             allowFileAccess = true
+            allowContentAccess = true
+            javaScriptCanOpenWindowsAutomatically = true
+            cacheMode = WebSettings.LOAD_DEFAULT
             setGeolocationEnabled(true)
-            mediaPlaybackRequiresUserGesture = false
         }
 
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
 
         webView.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): Boolean {
                 val uri = request?.url ?: return false
-                val scheme = uri.scheme?.lowercase() ?: return false
-
-                if (scheme in allowedNaviSchemes) {
-                    return try {
-                        startActivity(Intent(Intent.ACTION_VIEW, uri))
-                        true
-                    } catch (e: ActivityNotFoundException) {
-                        Toast.makeText(this@MainActivity, "해당 내비게이션 앱이 설치되어 있지 않습니다.", Toast.LENGTH_SHORT).show()
-                        true
-                    }
+                val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return false
+                if (scheme == "http" || scheme == "https" || scheme == "file") {
+                    return false
                 }
-                return scheme != "file"
+                try {
+                    val intent = if (scheme == "intent") {
+                        Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
+                    } else {
+                        Intent(Intent.ACTION_VIEW, uri)
+                    }
+                    startActivity(intent)
+                } catch (e: Exception) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "해당 내비게이션 앱이 설치되어 있지 않습니다.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                return true
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true && !fallbackLoaded) {
+                    fallbackLoaded = true
+                    view?.loadUrl(LOCAL_FALLBACK_URL)
+                }
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                pageLoaded = true
-                if (pendingBtAlert) {
-                    pendingBtAlert = false
-                    triggerBtAlertInWeb()
+                if (intent?.getBooleanExtra("from_bluetooth_alert", false) == true) {
+                    intent.removeExtra("from_bluetooth_alert")
+                    webView.evaluateJavascript(
+                        "if(window.onBluetoothAlertOpened){window.onBluetoothAlertOpened();}",
+                        null
+                    )
                 }
             }
         }
 
         webView.webChromeClient = object : WebChromeClient() {
-            override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback?) {
+            override fun onGeolocationPermissionsShowPrompt(
+                origin: String?,
+                callback: GeolocationPermissions.Callback?
+            ) {
                 callback?.invoke(origin, true, false)
             }
 
@@ -136,81 +150,202 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 filePathCallback: ValueCallback<Array<Uri>>?,
                 fileChooserParams: FileChooserParams?
             ): Boolean {
-                this@MainActivity.filePathCallback?.onReceiveValue(null)
-                this@MainActivity.filePathCallback = filePathCallback
-
-                val acceptTypes = fileChooserParams?.acceptTypes?.joinToString(",") ?: "*/*"
-                val wantsImage = acceptTypes.contains("image", ignoreCase = true)
-
-                val contentIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = if (wantsImage) "image/*" else "*/*"
-                }
-
-                val chooserIntent = Intent(Intent.ACTION_CHOOSER).apply {
-                    putExtra(Intent.EXTRA_INTENT, contentIntent)
-                    putExtra(Intent.EXTRA_TITLE, if (wantsImage) "사진 촬영 또는 갤러리 선택" else "파일 선택")
-                }
-
-                if (wantsImage) {
-                    createCameraIntent()?.let { camIntent ->
-                        chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(camIntent))
-                    }
-                }
-
+                fileUploadCallback?.onReceiveValue(null)
+                fileUploadCallback = filePathCallback
                 return try {
-                    fileChooserLauncher.launch(chooserIntent)
+                    val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "*/*"
+                    }
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(intent, REQ_FILE_CHOOSER)
                     true
                 } catch (e: Exception) {
-                    this@MainActivity.filePathCallback = null
-                    cameraImageUri = null
+                    fileUploadCallback = null
+                    Toast.makeText(this@MainActivity, "파일 선택창을 열 수 없습니다.", Toast.LENGTH_SHORT).show()
                     false
                 }
             }
         }
 
-        val liveUrl = "https://kimgood11-cloud.github.io/my-drive-ai-apk/app/src/main/assets/index.html?v=" + System.currentTimeMillis()
-webView.loadUrl(liveUrl)
+        val liveUrl = "$LIVE_BASE_URL?v=${System.currentTimeMillis()}"
+        webView.loadUrl(liveUrl)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra("from_bt_alert", false)) {
-            if (pageLoaded) {
-                triggerBtAlertInWeb()
-            } else {
-                pendingBtAlert = true
+        if (intent.getBooleanExtra("from_bluetooth_alert", false)) {
+            webView.post {
+                webView.evaluateJavascript(
+                    "if(window.onBluetoothAlertOpened){window.onBluetoothAlertOpened();}",
+                    null
+                )
             }
-        }
-    }
-
-    private fun triggerBtAlertInWeb() {
-        webView.post {
-            webView.evaluateJavascript("window.onBluetoothAlertOpened && window.onBluetoothAlertOpened();", null)
-        }
-    }
-
-    private fun createCameraIntent(): Intent? {
-        return try {
-            val imageDir = File(cacheDir, "images").apply { if (!exists()) mkdirs() }
-            val photoFile = File.createTempFile("snap_${System.currentTimeMillis()}_", ".jpg", imageDir)
-            val uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", photoFile)
-            cameraImageUri = uri
-            Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
-                putExtra(MediaStore.EXTRA_OUTPUT, uri)
-                addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-        } catch (_: Exception) {
-            cameraImageUri = null
-            null
         }
     }
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            val result = tts?.setLanguage(Locale.KOREAN)
-            ttsReady = result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED
+            tts?.language = Locale.KOREAN
+        }
+    }
+
+    private fun requestAppPermissions() {
+        val permissions = mutableListOf(
+            Manifest.permission.RECORD_AUDIO,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.CAMERA
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permissions.add(Manifest.permission.BLUETOOTH_CONNECT)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
+        val missing = permissions.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, missing.toTypedArray(), REQ_PERMISSIONS)
+        }
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "차량 블루투스 알림",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "차량 블루투스 연결 시 다음 일정을 안내합니다."
+            }
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun showBluetoothNotification(title: String, place: String, naviName: String) {
+        val openIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("from_bluetooth_alert", true)
+        }
+        val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val pendingIntent = PendingIntent.getActivity(this, 0, openIntent, pendingFlags)
+
+        val contentText = if (place.isNotBlank()) {
+            "다음 일정: $title ($place) · $naviName 준비됨"
+        } else {
+            "등록된 일정이 없습니다. 앱을 열어 목적지를 검색하세요."
+        }
+
+        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("🚘 마이 드라이브 AI 출발 준비")
+            .setContentText(contentText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .build()
+
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.notify(2001, notification)
+    }
+
+    private fun getReadableFolderLabel(uriStr: String): String {
+        if (uriStr.isBlank()) return ""
+        return try {
+            val decoded = Uri.decode(uriStr)
+            decoded.substringAfterLast("primary:", decoded.substringAfterLast("/"))
+        } catch (_: Exception) {
+            "지정된 폴더"
+        }
+    }
+
+    private fun writeBytesToPickedFolder(filename: String, mimeType: String, bytes: ByteArray): Boolean {
+        val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val uriStr = prefs.getString(KEY_FOLDER_URI, "") ?: ""
+        if (uriStr.isBlank()) return false
+
+        return try {
+            val treeUri = Uri.parse(uriStr)
+            val docId = DocumentsContract.getTreeDocumentId(treeUri)
+            val parentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
+            val fileUri = DocumentsContract.createDocument(contentResolver, parentUri, mimeType, filename)
+            if (fileUri != null) {
+                contentResolver.openOutputStream(fileUri)?.use { out ->
+                    out.write(bytes)
+                }
+                true
+            } else {
+                false
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == REQ_SPEECH && resultCode == Activity.RESULT_OK) {
+            val results = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            val spoken = results?.firstOrNull()?.trim().orEmpty()
+            if (spoken.isNotEmpty()) {
+                val safeText = JSONObject.quote(spoken)
+                val safeTarget = JSONObject.quote(pendingSpeechTarget)
+                webView.post {
+                    webView.evaluateJavascript(
+                        "if(window.onNativeSpeechResult){window.onNativeSpeechResult($safeText, $safeTarget);}",
+                        null
+                    )
+                }
+            }
+            return
+        }
+
+        if (requestCode == REQ_PICK_FOLDER && resultCode == Activity.RESULT_OK) {
+            val treeUri = data?.data
+            if (treeUri != null) {
+                try {
+                    val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    contentResolver.takePersistableUriPermission(treeUri, flags)
+                } catch (_: Exception) {
+                }
+                val uriStr = treeUri.toString()
+                getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE).edit()
+                    .putString(KEY_FOLDER_URI, uriStr)
+                    .apply()
+                val label = JSONObject.quote(getReadableFolderLabel(uriStr))
+                webView.post {
+                    webView.evaluateJavascript(
+                        "if(window.onLocalFolderSelected){window.onLocalFolderSelected($label);}",
+                        null
+                    )
+                }
+            }
+            return
+        }
+
+        if (requestCode == REQ_FILE_CHOOSER) {
+            val result = WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+            fileUploadCallback?.onReceiveValue(result)
+            fileUploadCallback = null
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (::webView.isInitialized && webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
         }
     }
 
@@ -220,31 +355,11 @@ webView.loadUrl(liveUrl)
         super.onDestroy()
     }
 
-    private fun requestRuntimePermissions() {
-        val perms = mutableListOf(
-            Manifest.permission.RECORD_AUDIO,
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.CAMERA
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            perms.add(Manifest.permission.BLUETOOTH_CONNECT)
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            perms.add(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        val missing = perms.filter {
-            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
-        }
-        if (missing.isNotEmpty()) {
-            ActivityCompat.requestPermissions(this, missing.toTypedArray(), 100)
-        }
-    }
-
     inner class AndroidBridge {
 
         @JavascriptInterface
         fun vibrate(ms: Long) {
-            val duration = ms.coerceIn(8L, 120L)
+            val duration = ms.coerceIn(1L, 500L)
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     val vm = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
@@ -254,7 +369,9 @@ webView.loadUrl(liveUrl)
                 } else {
                     @Suppress("DEPRECATION")
                     val v = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-                    v.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
+                    v.vibrate(
+                        VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE)
+                    )
                 }
             } catch (_: Exception) {
             }
@@ -264,71 +381,130 @@ webView.loadUrl(liveUrl)
         fun speak(text: String) {
             if (text.isBlank()) return
             runOnUiThread {
-                if (ttsReady) {
-                    tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "drive_ai_tts")
-                } else {
-                    Toast.makeText(this@MainActivity, text, Toast.LENGTH_SHORT).show()
-                }
+                tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "drive_ai_tts")
             }
         }
 
         @JavascriptInterface
-        fun startSpeech(mode: String) {
-            currentSpeechMode = when (mode) {
-                "schedule" -> "schedule"
-                "quickPlace" -> "quickPlace"
-                else -> "memo"
-            }
+        fun startSpeech(target: String) {
+            pendingSpeechTarget = target.ifBlank { "memo" }
             runOnUiThread {
-                val prompt = when (currentSpeechMode) {
-                    "schedule" -> "예: 내일 오후 2시 부천시청역 치과 예약"
-                    "quickPlace" -> "검색할 주소나 장소명을 말씀해 주세요"
-                    else -> "메모할 내용을 말씀해 주세요"
-                }
-                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR")
-                    putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
-                }
                 try {
-                    speechLauncher.launch(intent)
-                } catch (e: ActivityNotFoundException) {
-                    Toast.makeText(this@MainActivity, "기기에 음성인식 서비스가 없습니다.", Toast.LENGTH_SHORT).show()
+                    val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                        putExtra(
+                            RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                        )
+                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR")
+                        putExtra(RecognizerIntent.EXTRA_PROMPT, "천천히 말씀해 주세요")
+                        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 6000L)
+                        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 5000L)
+                        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 5000L)
+                    }
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(intent, REQ_SPEECH)
+                } catch (e: Exception) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "이 기기에서 음성 인식을 실행할 수 없습니다.",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
 
         @JavascriptInterface
-        fun saveFile(fileName: String, content: String, mimeType: String) {
-            val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
-            val bytes = content.toByteArray(Charsets.UTF_8)
-            var savedMsg = ""
-
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    val values = ContentValues().apply {
-                        put(MediaStore.Downloads.DISPLAY_NAME, safeName)
-                        put(MediaStore.Downloads.MIME_TYPE, mimeType)
-                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-                    }
-                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                    if (uri != null) {
-                        contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-                        savedMsg = "다운로드 폴더에 저장 완료: $safeName"
-                    }
-                } else {
-                    val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: cacheDir
-                    val outFile = File(dir, safeName)
-                    FileOutputStream(outFile).use { it.write(bytes) }
-                    savedMsg = "저장 완료: ${outFile.name}"
-                }
-            } catch (e: Exception) {
-                savedMsg = "파일 저장 실패: ${e.message}"
-            }
-
+        fun pickLocalFolder() {
             runOnUiThread {
-                if (savedMsg.isNotEmpty()) {
-                    Toast.makeText(this@MainActivity, savedMsg, Toast.LENGTH_LONG).show()
+                try {
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+                        addFlags(
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                        )
+                    }
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(intent, REQ_PICK_FOLDER)
+                } catch (e: Exception) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "폴더 선택창을 열 수 없습니다.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getLocalFolderName(): String {
+            val uriStr = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_FOLDER_URI, "") ?: ""
+            return getReadableFolderLabel(uriStr)
+        }
+
+        @JavascriptInterface
+        fun saveTextToLocalFolder(filename: String, content: String, mimeType: String): Boolean {
+            val safeName = filename.ifBlank { "my_drive_record.txt" }
+            val safeMime = mimeType.ifBlank { "text/plain" }
+            return writeBytesToPickedFolder(safeName, safeMime, content.toByteArray(Charsets.UTF_8))
+        }
+
+        @JavascriptInterface
+        fun saveBase64ImageToLocalFolder(filename: String, base64Data: String): Boolean {
+            if (base64Data.isBlank()) return false
+            val safeName = filename.ifBlank { "snap_${System.currentTimeMillis()}.jpg" }
+            return try {
+                val bytes = Base64.decode(base64Data, Base64.DEFAULT)
+                writeBytesToPickedFolder(safeName, "image/jpeg", bytes)
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun saveFile(filename: String, content: String, mimeType: String) {
+            runOnUiThread {
+                try {
+                    val safeName = filename.ifBlank { "my_drive_backup.json" }
+                    val safeMime = mimeType.ifBlank { "application/json" }
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        val values = ContentValues().apply {
+                            put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                            put(MediaStore.Downloads.MIME_TYPE, safeMime)
+                            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                        }
+                        val uri = contentResolver.insert(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                            values
+                        )
+                        if (uri != null) {
+                            contentResolver.openOutputStream(uri)?.use { out ->
+                                out.write(content.toByteArray(Charsets.UTF_8))
+                            }
+                        }
+                    } else {
+                        @Suppress("DEPRECATION")
+                        val dir = Environment.getExternalStoragePublicDirectory(
+                            Environment.DIRECTORY_DOWNLOADS
+                        )
+                        if (!dir.exists()) dir.mkdirs()
+                        FileOutputStream(File(dir, safeName)).use { out ->
+                            out.write(content.toByteArray(Charsets.UTF_8))
+                        }
+                    }
+                    Toast.makeText(
+                        this@MainActivity,
+                        "다운로드 폴더에 저장 완료: $safeName",
+                        Toast.LENGTH_LONG
+                    ).show()
+                } catch (e: Exception) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "파일 저장 실패: ${e.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             }
         }
@@ -340,24 +516,32 @@ webView.loadUrl(liveUrl)
             btKeyword: String,
             nextTitle: String,
             nextPlace: String,
-            prefNaviName: String
+            naviName: String
         ) {
-            val prefs = getSharedPreferences(BluetoothReceiver.PREFS_NAME, Context.MODE_PRIVATE)
-            prefs.edit()
+            getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE).edit()
                 .putBoolean("bt_auto", btAuto)
                 .putBoolean("voice_auto", voiceAuto)
                 .putString("bt_keyword", btKeyword)
                 .putString("next_title", nextTitle)
                 .putString("next_place", nextPlace)
-                .putString("pref_navi_name", prefNaviName)
+                .putString("navi_name", naviName)
                 .apply()
         }
 
         @JavascriptInterface
         fun testBluetoothAlert() {
+            val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            val title = prefs.getString("next_title", "") ?: ""
+            val place = prefs.getString("next_place", "") ?: ""
+            val naviName = prefs.getString("navi_name", "네이버 길찾기") ?: "네이버 길찾기"
+
             runOnUiThread {
-                BluetoothReceiver.showDriveNotification(this@MainActivity, "테스트 차량 블루투스")
-                Toast.makeText(this@MainActivity, "상단 알림창을 확인해 주세요.", Toast.LENGTH_SHORT).show()
+                showBluetoothNotification(title, place, naviName)
+                Toast.makeText(
+                    this@MainActivity,
+                    "차량 블루투스 테스트 알림을 보냈습니다.",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
