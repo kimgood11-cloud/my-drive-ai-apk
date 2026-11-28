@@ -28,6 +28,7 @@
       background: radial-gradient(circle at 20% 10%, #142857 0%, var(--bg-deep) 65%);
       color: var(--text);
       overflow-x: hidden;
+      word-break: keep-all;
     }
 
     .scene-bg {
@@ -112,6 +113,7 @@
       margin: 4px 0 0;
       font-size: 12px;
       color: var(--muted);
+      line-height: 1.4;
     }
 
     .car-holo {
@@ -160,6 +162,7 @@
       font-size: 11.5px;
       color: #67e8f9;
       min-height: 16px;
+      line-height: 1.4;
     }
 
     .section-label {
@@ -171,7 +174,30 @@
       margin-bottom: 10px;
     }
 
-    /* === 초단순 차량 블루투스 알림 카드 === */
+    /* === 자동 저장소 선택 카드 === */
+    .storage-toggle-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      min-height: 30px;
+      text-align: left;
+      color: #e0f2fe;
+      box-shadow: none;
+    }
+
+    .storage-option-box {
+      background: rgba(7, 15, 34, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-top: 10px;
+    }
+
     .bt-simple-card {
       padding: 13px 15px;
     }
@@ -209,7 +235,13 @@
       color: var(--muted);
     }
 
-    /* === 일정 섹터 내부 통합 음성 입력 바 === */
+    .bt-tip {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: #67e8f9;
+      font-weight: 700;
+    }
+
     .voice-inline-box {
       background: rgba(7, 16, 36, 0.85);
       border: 1px solid rgba(139, 92, 246, 0.42);
@@ -291,7 +323,7 @@
 
     .quick-actions {
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: 1.35fr 1fr;
       gap: 8px;
       margin-top: 9px;
     }
@@ -301,9 +333,12 @@
       border: none;
       border-radius: 12px;
       min-height: 44px;
-      padding: 10px 14px;
+      padding: 10px 12px;
       font-size: 13px;
       font-weight: 800;
+      line-height: 1.35;
+      text-align: center;
+      word-break: keep-all;
       cursor: pointer;
       color: #fff;
       touch-action: manipulation;
@@ -316,6 +351,19 @@
       transform: translateY(2px);
     }
 
+    .btn-2line {
+      min-height: 52px;
+      padding: 8px 10px;
+      line-height: 1.32;
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      border-radius: 9px;
+    }
+
     .btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .navi-grid {
@@ -326,9 +374,10 @@
     }
 
     .navi-btn {
-      min-height: 48px;
-      padding: 12px 6px;
-      font-size: 13px;
+      min-height: 50px;
+      padding: 8px 6px;
+      font-size: 12.5px;
+      line-height: 1.3;
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid rgba(148, 163, 184, 0.35);
       color: #cbd5e1;
@@ -408,8 +457,8 @@
 
     .tab-btn {
       min-height: 48px;
-      padding: 12px 10px;
-      font-size: 13.5px;
+      padding: 10px 8px;
+      font-size: 13px;
       background: rgba(15, 28, 56, 0.95);
       border: 1px solid rgba(148, 163, 184, 0.32);
       color: #cbd5e1;
@@ -441,7 +490,7 @@
       gap: 16px;
     }
 
-    h3 { margin: 0 0 12px; font-size: 15px; color: #e0f2fe; }
+    h3 { margin: 0 0 12px; font-size: 15px; color: #e0f2fe; line-height: 1.35; }
     label { display: block; font-size: 12px; font-weight: 700; color: #bae6fd; margin-bottom: 5px; }
 
     input, select, textarea {
@@ -470,6 +519,14 @@
       font-size: 13px;
     }
 
+    .box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
     .list-item {
       padding: 12px;
       border-radius: 13px;
@@ -477,6 +534,16 @@
       border: 1px solid rgba(56, 189, 248, 0.3);
       margin-bottom: 10px;
     }
+
+    .memo-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .memo-row:last-child { border-bottom: none; }
 
     .cat-pill {
       display: inline-block;
@@ -487,6 +554,18 @@
       background: rgba(250, 204, 21, 0.16);
       color: var(--gold);
       border: 1px solid rgba(250, 204, 21, 0.4);
+      margin-right: 5px;
+    }
+
+    .latest-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.55);
       margin-right: 5px;
     }
 
@@ -503,22 +582,67 @@
 
     .scheme-text { word-break: break-all; font-family: monospace; font-size: 11px; color: #67e8f9; margin-top: 4px; }
 
-    .snap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+    .snap-folder-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.38), rgba(30, 58, 138, 0.55));
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+      text-align: left;
+      box-shadow: 0 4px 0 rgba(7, 16, 38, 0.85);
+    }
+
+    .snap-folder-meta {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #bae6fd;
+      margin-top: 3px;
+    }
+
+    .snap-folder-body {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(7, 15, 34, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .snap-preview-box {
+      display: none;
+      margin-bottom: 10px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(15, 31, 66, 0.75);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+    .snap-preview-box img {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+
+    .snap-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
     .snap-card {
       background: rgba(12, 24, 52, 0.95);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 1px solid rgba(56, 189, 248, 0.32);
       border-radius: 14px;
-      padding: 8px;
-      font-size: 12px;
+      padding: 10px;
+      font-size: 12.5px;
     }
-    .snap-card img { width: 100%; height: 115px; object-fit: cover; border-radius: 9px; margin-bottom: 6px; }
+    .snap-card img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 9px; margin-bottom: 8px; }
 
     .table-wrap { overflow-x: auto; margin-top: 10px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.24); }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.16); }
-    th { background: rgba(30, 58, 138, 0.65); color: #bae6fd; font-weight: 800; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.16); vertical-align: middle; }
+    th { background: rgba(30, 58, 138, 0.65); color: #bae6fd; font-weight: 800; white-space: nowrap; }
 
-    /* === 출발 전 목적지 확인 & 후보지 선택 모달 === */
     #confirmNaviModal {
       position: fixed;
       inset: 0;
@@ -655,7 +779,7 @@
 
       <div class="confirm-footer">
         <button class="btn-glass" onclick="closeConfirmModal()">취소</button>
-        <button class="btn-cyber" id="confirmGoBtn" onclick="executeConfirmedLaunch()">🚀 이 목적지로 출발</button>
+        <button class="btn-cyber" id="confirmGoBtn" onclick="executeConfirmedLaunch()">🚀 이 목적지로<br>출발</button>
       </div>
     </div>
   </div>
@@ -671,7 +795,7 @@
       <div class="hero-top">
         <div class="hero-title-wrap">
           <h1>마이 드라이브 AI · 3D HUD</h1>
-          <p>통합 일정·음성 · 후보지 확인 출발 · 3사 내비 통합</p>
+          <p>구글 드라이브 · 내 폰 폴더 자동 저장 지원</p>
         </div>
         <div class="car-holo" aria-hidden="true">
           <svg width="54" height="42" viewBox="0 0 64 48" fill="none">
@@ -704,40 +828,90 @@
       <div class="action-feedback" id="topActionFeedback">화면 고정됨 · 출발 시 목적지 확인 및 후보지 선택 창이 먼저 열립니다.</div>
     </header>
 
+    <!-- 자동 저장소 선택 카드 (방법 1: 구글 드라이브 / 방법 2: 내 폰 지정 폴더) -->
+    <div class="glass-card motion-card bt-simple-card">
+      <button type="button" class="storage-toggle-header" onclick="toggleStoragePanel()">
+        <div>
+          <span class="bt-title">☁️ 자동 저장소 설정</span>
+          <span class="count-pill" id="storageSummaryBadge" style="margin-left:6px;">앱 내부만</span>
+        </div>
+        <span id="storagePanelArrow" style="font-size:14px; color:#67e8f9;">▼</span>
+      </button>
+
+      <div id="storagePanelBody" style="display:none; margin-top:8px;">
+        <div style="font-size:11.5px; color:var(--muted); line-height:1.45;">
+          일정·주소록·주차 사진·장부를 저장할 때 원하는 곳으로 즉시 자동 저장합니다. (둘 다 켜면 이중 백업)
+        </div>
+
+        <!-- 방법 1: 구글 드라이브 -->
+        <div class="storage-option-box">
+          <div class="bt-top-row" style="margin-bottom:6px;">
+            <span style="font-size:13px; font-weight:800; color:#bae6fd;">① 구글 드라이브 자동 저장</span>
+            <div class="seg-switch">
+              <button class="seg-btn" id="gdriveOnBtn" onclick="setGdriveEnabled(true)">켜기</button>
+              <button class="seg-btn" id="gdriveOffBtn" onclick="setGdriveEnabled(false)">끄기</button>
+            </div>
+          </div>
+          <div class="bt-control-row">
+            <input id="gdriveUrlInput" placeholder="Apps Script 웹 앱 URL 붙여넣기 (https://script.google.com/...)" oninput="updateGdriveUrl()" />
+            <button class="btn-glass" style="min-height:38px; padding:7px 12px; font-size:12px; white-space:nowrap;" onclick="testGdriveSync()">테스트</button>
+          </div>
+          <div class="bt-hint" id="gdriveStatusDesc">끄기: 구글 드라이브 자동 전송 안 함</div>
+        </div>
+
+        <!-- 방법 2: 내 폰 지정 폴더 -->
+        <div class="storage-option-box">
+          <div class="bt-top-row" style="margin-bottom:6px;">
+            <span style="font-size:13px; font-weight:800; color:#bae6fd;">② 내 폰 지정 폴더 자동 저장</span>
+            <div class="seg-switch">
+              <button class="seg-btn" id="localFolderOnBtn" onclick="setLocalFolderEnabled(true)">켜기</button>
+              <button class="seg-btn" id="localFolderOffBtn" onclick="setLocalFolderEnabled(false)">끄기</button>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-cyber btn-sm" onclick="pickLocalFolder()">📂 저장 폴더 선택</button>
+            <span style="font-size:12px; color:#67e8f9;" id="localFolderNameDisplay">선택된 폴더 없음</span>
+          </div>
+          <div class="bt-hint" id="localFolderStatusDesc">끄기: 지정 폴더 자동 저장 안 함 (네이버 MYBOX 등 자동 백업 폴더를 고르면 클라우드 연동 가능)</div>
+        </div>
+      </div>
+    </div>
+
     <!-- 초단순 차량 블루투스 알림 카드 -->
     <div class="glass-card motion-card bt-simple-card">
       <div class="bt-top-row">
         <span class="bt-title">🚘 차량 블루투스 알림</span>
         <div class="seg-switch">
-          <button class="seg-btn" id="btAutoBtn" onclick="setBtAuto(true)">자동</button>
-          <button class="seg-btn" id="btManualBtn" onclick="setBtAuto(false)">수동</button>
+          <button class="seg-btn" id="btAutoBtn" onclick="setBtAuto(true)">켜기</button>
+          <button class="seg-btn" id="btManualBtn" onclick="setBtAuto(false)">끄기</button>
         </div>
       </div>
       <div class="bt-control-row">
         <input id="btKeywordInput" placeholder="차량 블루투스 이름 (선택: 예 HYUNDAI)" oninput="updateBtKeyword()" />
         <button class="btn-glass" style="min-height:38px; padding:7px 14px; font-size:12px; white-space:nowrap;" onclick="testBluetoothAlert()">테스트</button>
       </div>
-      <div class="bt-hint" id="btModeDesc">수동: 차량 연결 시 알림 꺼짐</div>
+      <div class="bt-hint" id="btModeDesc">끄기: 차량 연결 시 알림 꺼짐</div>
+      <div class="bt-tip">💡 일정이 있으면 블루투스 기능을 사용해 보세요.</div>
     </div>
 
     <!-- 내비게이션 선택 + 빠른 출발 + 2x2 카테고리 탭 -->
     <div class="glass-card motion-card">
       <span class="section-label">내비게이션 선택 &amp; 빠른 출발</span>
       <div class="navi-grid">
-        <button class="navi-btn active" data-navi="naver" onclick="setNavi('naver')">네이버 길찾기</button>
-        <button class="navi-btn" data-navi="kakao" onclick="setNavi('kakao')">카카오맵/내비</button>
-        <button class="navi-btn" data-navi="tmap" onclick="setNavi('tmap')">티맵</button>
+        <button class="navi-btn active" data-navi="naver" onclick="setNavi('naver')">네이버<br>길찾기</button>
+        <button class="navi-btn" data-navi="kakao" onclick="setNavi('kakao')">카카오맵<br>/ 내비</button>
+        <button class="navi-btn" data-navi="tmap" onclick="setNavi('tmap')">티맵<br>(TMAP)</button>
       </div>
 
       <div class="quick-launch-box">
         <label style="margin-bottom:6px;">⚡ 빠른 주소 검색 · 후보지 확인 후 출발</label>
         <div class="quick-row">
-          <input id="quickPlaceInput" placeholder="예: 시청, 부천시청역, 인천공항 제1터미널, 도로명 주소..." onkeydown="if(event.key==='Enter') quickLaunchPlace()" />
+          <input id="quickPlaceInput" placeholder="예: 시청, 부천시청역, 도로명 주소..." onkeydown="if(event.key==='Enter') quickLaunchPlace()" />
           <button class="btn-glass" style="padding:0 15px; white-space:nowrap;" onclick="startVoiceRecognition('quickPlace')" title="음성으로 주소 입력">🎙️</button>
         </div>
         <div class="quick-actions">
-          <button class="btn-cyber" id="quickLaunchBtn" onclick="quickLaunchPlace()">🚀 네이버 길찾기로 바로 출발</button>
-          <button class="btn-amber" onclick="quickSaveToAddressBook()">⭐ 주소록에 저장</button>
+          <button class="btn-cyber btn-2line" id="quickLaunchBtn" onclick="quickLaunchPlace()">🚀 네이버 길찾기로<br>바로 출발</button>
+          <button class="btn-amber btn-2line" onclick="quickSaveToAddressBook()">⭐ 주소록에<br>저장</button>
         </div>
       </div>
 
@@ -756,7 +930,6 @@
         <div>
           <h3>🗓️ 일정 등록 (음성 · 직접 입력 통합)</h3>
 
-          <!-- 음성 일정 입력 통합 바 -->
           <div class="voice-inline-box">
             <div class="voice-inline-top">
               <span class="voice-inline-title">🎙️ 음성 일정 입력</span>
@@ -785,9 +958,12 @@
           </div>
 
           <div class="info-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-              <strong>내 일정 목록</strong>
-              <span style="font-size:11px; color:var(--muted);" id="scheduleCountBadge">0건</span>
+            <div class="box-header">
+              <div>
+                <strong>내 일정 목록</strong>
+                <span class="count-pill" id="scheduleCountBadge" style="margin-left:5px;">0건</span>
+              </div>
+              <button class="btn-glass btn-sm" onclick="clearAllSchedules()">전체 비우기</button>
             </div>
             <input id="scheduleFilterInput" style="margin-bottom:8px; padding:8px 10px; font-size:12.5px;" placeholder="🔍 등록된 일정·주소 빠른 검색..." oninput="renderSchedules()" />
             <div id="scheduleList">등록된 일정이 없습니다.</div>
@@ -803,7 +979,18 @@
             <button class="btn-emerald" onclick="saveVoiceMemo()">메모 저장</button>
             <button class="btn-glass" onclick="exportMemosCSV()">CSV 저장</button>
           </div>
-          <div id="memoList" class="info-box">저장된 음성 메모가 없습니다.</div>
+
+          <div class="info-box">
+            <div class="box-header">
+              <div>
+                <strong>저장된 음성 메모</strong>
+                <span class="count-pill" id="memoCountBadge" style="margin-left:5px;">0건</span>
+              </div>
+              <button class="btn-glass btn-sm" onclick="clearAllMemos()">전체 비우기</button>
+            </div>
+            <div id="memoList">저장된 음성 메모가 없습니다.</div>
+          </div>
+
           <div class="info-box">
             <div style="font-size:12px; color:var(--muted);">최근 생성된 내비 실행 스킴</div>
             <div id="naviSchemeBox" class="scheme-text">-</div>
@@ -815,10 +1002,11 @@
     <!-- ② 주소록 · 통합 검색 -->
     <section id="addressTab" class="glass-card motion-card panel">
       <div class="info-box" style="margin-top:0; margin-bottom:14px; border-color:rgba(34,211,238,0.45);">
-        <label style="margin-bottom:6px;">🔎 저장된 모든 주소 실시간 통합 검색 (주소록 · 최근 출발 · 일정)</label>
+        <label style="margin-bottom:6px;">🔎 저장된 모든 주소 실시간 통합 검색</label>
         <div class="quick-row">
-          <input id="addressSearchInput" placeholder="별칭, 주소, 동네 이름, 메모로 바로 검색..." oninput="renderAddressBook()" />
-          <button class="btn-glass" style="padding:0 14px; white-space:nowrap; font-size:12px;" onclick="clearAddressSearch()">초기화</button>
+          <input id="addressSearchInput" placeholder="별칭, 주소, 동네 이름, 메모 검색..." oninput="renderAddressBook()" />
+          <button class="btn-glass" style="padding:0 13px; white-space:nowrap;" onclick="startVoiceRecognition('addressSearch')" title="음성 검색">🎙️</button>
+          <button class="btn-glass" style="padding:0 12px; white-space:nowrap; font-size:12px;" onclick="clearAddressSearch()">초기화</button>
         </div>
         <div id="unifiedSearchSummary" style="font-size:11.5px; color:#67e8f9; margin-top:6px;"></div>
       </div>
@@ -826,6 +1014,17 @@
       <div class="grid-2">
         <div>
           <h3>⭐ 자주 가는 주소록 (영구 보관)</h3>
+
+          <div class="voice-inline-box">
+            <div class="voice-inline-top">
+              <span class="voice-inline-title">🎙️ 음성으로 주소록 입력</span>
+            </div>
+            <div class="voice-inline-desc">예: "본가 경기도 부천시 길주로 210"처럼 말하면 별칭과 주소가 채워집니다.</div>
+            <button class="btn-violet" style="width:100%; min-height:42px;" onclick="startVoiceRecognition('address')">
+              🎙️ 말로 주소록 입력하기
+            </button>
+          </div>
+
           <label>분류</label>
           <select id="addrCategory">
             <option value="집/가족">집 / 가족</option>
@@ -841,23 +1040,26 @@
           <label>주차/방문 메모 (선택)</label>
           <input id="addrMemo" placeholder="예: 후문 지하주차장 이용" />
           <div class="btn-group">
-            <button class="btn-amber" onclick="addSavedPlace()">⭐ 주소록에 저장</button>
-            <button class="btn-glass" onclick="exportAddressBookCSV()">주소록 CSV 저장</button>
+            <button class="btn-amber btn-2line" onclick="addSavedPlace()">⭐ 주소록에<br>저장</button>
+            <button class="btn-glass btn-2line" onclick="exportAddressBookCSV()">주소록<br>CSV 저장</button>
           </div>
 
           <div class="info-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <strong>저장된 즐겨찾기 주소</strong>
-              <span class="count-pill" id="savedPlaceCount">0개</span>
+            <div class="box-header">
+              <div>
+                <strong>저장된 즐겨찾기 주소</strong>
+                <span class="count-pill" id="savedPlaceCount" style="margin-left:5px;">0개</span>
+              </div>
+              <button class="btn-glass btn-sm" onclick="clearAllSavedPlaces()">전체 비우기</button>
             </div>
             <div id="savedPlaceList">저장된 주소가 없습니다.</div>
           </div>
         </div>
 
         <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div class="box-header" style="margin-bottom:8px;">
             <h3 style="margin:0;">🕒 최근 출발 주소 (자동 저장)</h3>
-            <button class="btn-glass" style="min-height:34px; padding:5px 10px; font-size:11.5px;" onclick="clearRecentPlaces()">기록 비우기</button>
+            <button class="btn-glass btn-sm" onclick="clearRecentPlaces()">기록 비우기</button>
           </div>
           <div class="info-box" style="margin-top:0;">
             <div id="recentPlaceList">아직 출발한 주소 기록이 없습니다.</div>
@@ -876,6 +1078,17 @@
       <div class="grid-2">
         <div>
           <h3>📸 주차 위치 · 외출 사진 스냅</h3>
+
+          <div class="voice-inline-box">
+            <div class="voice-inline-top">
+              <span class="voice-inline-title">🎙️ 음성으로 주차 메모 입력</span>
+            </div>
+            <div class="voice-inline-desc">예: "지하 2층 B 14 기둥 앞"처럼 말하면 아래 메모칸에 바로 적힙니다.</div>
+            <button class="btn-violet" style="width:100%; min-height:42px;" onclick="startVoiceRecognition('snap')">
+              🎙️ 말로 주차 메모 입력하기
+            </button>
+          </div>
+
           <label>기록 분류</label>
           <select id="snapCategory">
             <option value="주차위치">주차위치 (층수·기둥)</option>
@@ -885,14 +1098,41 @@
           </select>
           <label>간단 메모</label>
           <input id="snapNote" placeholder="예: 지하 2층 B-14 기둥" />
-          <label>카메라 촬영 / 갤러리 선택</label>
-          <input type="file" id="snapFile" accept="image/*" capture="environment" onchange="handleSnapUpload(event)" />
-          <button class="btn-cyber" onclick="fetchCurrentGPS()">현재 GPS 위치 가져오기</button>
+          <label>카메라 촬영 / 갤러리 선택 (선택)</label>
+          <input type="file" id="snapFile" accept="image/*" capture="environment" onchange="handleSnapFileSelect(event)" />
+
+          <div id="snapPreviewBox" class="snap-preview-box">
+            <img id="snapPreviewImg" alt="선택한 사진 미리보기" />
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-size:11.5px; color:#67e8f9;">사진 선택됨 · 아래 저장 버튼을 누르세요</span>
+              <button class="btn-glass btn-sm" onclick="clearPendingSnapPhoto()">사진 취소</button>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn-emerald btn-2line" onclick="saveSnapRecord()">💾 스냅 보관함에<br>저장</button>
+            <button class="btn-cyber btn-2line" onclick="fetchCurrentGPS()">📍 현재 GPS<br>위치 가져오기</button>
+          </div>
           <div id="gpsStatus" class="info-box">GPS 위치: 미조회</div>
         </div>
+
         <div>
-          <h3>🖼️ 스냅 보관함</h3>
-          <div id="snapGallery" class="snap-grid"></div>
+          <h3>📁 스냅 보관함 (폴더)</h3>
+          <button type="button" class="snap-folder-btn" onclick="toggleSnapFolder()">
+            <div>
+              <div style="font-size:14px; font-weight:800;">📁 스냅 보관함 <span class="count-pill" id="snapFolderCount">0건</span></div>
+              <div class="snap-folder-meta" id="snapFolderPreviewText">클릭하면 최근 스냅부터 순서대로 펼쳐집니다.</div>
+            </div>
+            <span id="snapFolderArrow" style="font-size:16px; font-weight:800;">▼</span>
+          </button>
+
+          <div id="snapFolderBody" class="snap-folder-body" style="display:none;">
+            <div class="box-header">
+              <span style="font-size:12px; color:#67e8f9; font-weight:700;">최신 스냅이 맨 위에 표시됩니다</span>
+              <button class="btn-glass btn-sm" onclick="clearAllSnaps()">보관함 비우기</button>
+            </div>
+            <div id="snapGallery" class="snap-list"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -902,6 +1142,17 @@
       <div class="grid-2">
         <div>
           <h3>⛽ 내 차 주유 · 정비 · 주차 장부</h3>
+
+          <div class="voice-inline-box">
+            <div class="voice-inline-top">
+              <span class="voice-inline-title">🎙️ 음성으로 장부 입력</span>
+            </div>
+            <div class="voice-inline-desc">예: "주유 55000원 35000키로 셀프주유소"처럼 말하면 항목·거리·금액이 자동 채워집니다.</div>
+            <button class="btn-violet" style="width:100%; min-height:42px;" onclick="startVoiceRecognition('care')">
+              🎙️ 말로 장부 입력하기
+            </button>
+          </div>
+
           <label>항목</label>
           <select id="careType">
             <option value="주유/충전">주유 / 충전</option>
@@ -921,13 +1172,16 @@
           </div>
         </div>
         <div>
-          <div id="careSummary" class="info-box" style="margin-top:0; font-weight:700; color:#67e8f9;">
-            총 지출: 0원 | 기록: 0건
+          <div class="info-box" style="margin-top:0;">
+            <div class="box-header" style="margin-bottom:0;">
+              <span id="careSummary" style="font-weight:700; color:#67e8f9;">총 지출: 0원 | 기록: 0건</span>
+              <button class="btn-glass btn-sm" onclick="clearAllCareLogs()">전체 비우기</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>날짜</th><th>항목</th><th>km</th><th>금액</th><th>메모</th></tr>
+                <tr><th>날짜</th><th>항목</th><th>km</th><th>금액</th><th>메모</th><th>관리</th></tr>
               </thead>
               <tbody id="careTableBody"></tbody>
             </table>
@@ -944,8 +1198,23 @@
     let motionEnabled = false;
     let pendingSpeechTarget = null;
     let pendingLaunchTitle = "";
+    let pendingSnapDataUrl = "";
+    let snapFolderOpen = false;
+    let storagePanelOpen = false;
 
     let state = loadState();
+
+    function genId() {
+      return Date.now() + Math.floor(Math.random() * 100000);
+    }
+
+    function ensureIds(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr.map((item, idx) => ({
+        ...item,
+        id: item && item.id != null ? item.id : (Date.now() + idx + Math.floor(Math.random() * 10000))
+      }));
+    }
 
     function loadState() {
       const defaults = {
@@ -954,6 +1223,10 @@
         btKeyword: "",
         voiceAuto: false,
         confirmBeforeLaunch: true,
+        gdriveEnabled: false,
+        gdriveUrl: "",
+        localFolderEnabled: false,
+        localFolderName: "",
         schedules: [],
         savedPlaces: [],
         recentPlaces: [],
@@ -968,12 +1241,12 @@
           ...defaults,
           ...raw,
           confirmBeforeLaunch: raw.confirmBeforeLaunch !== false,
-          schedules: Array.isArray(raw.schedules) ? raw.schedules : [],
-          savedPlaces: Array.isArray(raw.savedPlaces) ? raw.savedPlaces : [],
-          recentPlaces: Array.isArray(raw.recentPlaces) ? raw.recentPlaces : [],
-          memos: Array.isArray(raw.memos) ? raw.memos : [],
-          snaps: Array.isArray(raw.snaps) ? raw.snaps : [],
-          careLogs: Array.isArray(raw.careLogs) ? raw.careLogs : []
+          schedules: ensureIds(raw.schedules),
+          savedPlaces: ensureIds(raw.savedPlaces),
+          recentPlaces: ensureIds(raw.recentPlaces),
+          memos: ensureIds(raw.memos),
+          snaps: ensureIds(raw.snaps),
+          careLogs: ensureIds(raw.careLogs)
         };
       } catch {
         return defaults;
@@ -988,10 +1261,6 @@
     function setFeedback(msg) {
       const el = document.getElementById("topActionFeedback");
       if (el) el.textContent = msg;
-    }
-
-    function genId() {
-      return Date.now() + Math.floor(Math.random() * 10000);
     }
 
     function haptic(ms = 18) {
@@ -1046,6 +1315,158 @@
         next ? next.place : "",
         NAVI_NAMES[state.navi] || "네이버 길찾기"
       );
+    }
+
+    /* === 자동 저장소(방법 1: 구글 드라이브 / 방법 2: 내 폰 폴더) === */
+    function toggleStoragePanel() {
+      haptic(14);
+      storagePanelOpen = !storagePanelOpen;
+      document.getElementById("storagePanelBody").style.display = storagePanelOpen ? "block" : "none";
+      document.getElementById("storagePanelArrow").textContent = storagePanelOpen ? "▲" : "▼";
+    }
+
+    function setGdriveEnabled(enabled) {
+      haptic(18);
+      state.gdriveEnabled = !!enabled;
+      saveState();
+      renderStorageSettings();
+      if (state.gdriveEnabled && !state.gdriveUrl) {
+        setFeedback("구글 드라이브 Apps Script 웹 앱 URL을 아래 칸에 붙여넣어 주세요.");
+      }
+    }
+
+    function updateGdriveUrl() {
+      state.gdriveUrl = document.getElementById("gdriveUrlInput").value.trim();
+      saveState();
+      renderStorageSettings();
+    }
+
+    function setLocalFolderEnabled(enabled) {
+      haptic(18);
+      state.localFolderEnabled = !!enabled;
+      saveState();
+      renderStorageSettings();
+      if (state.localFolderEnabled && !state.localFolderName) {
+        setFeedback("'📂 저장 폴더 선택' 버튼을 눌러 저장할 폴더를 지정해 주세요.");
+      }
+    }
+
+    function pickLocalFolder() {
+      haptic(18);
+      if (window.AndroidBridge && typeof window.AndroidBridge.pickLocalFolder === "function") {
+        window.AndroidBridge.pickLocalFolder();
+      } else {
+        alert("내 폰 지정 폴더 자동 저장은 안드로이드 앱(APK)에서 사용할 수 있습니다.");
+      }
+    }
+
+    window.onLocalFolderSelected = function (folderLabel) {
+      state.localFolderName = folderLabel || "지정된 폴더";
+      state.localFolderEnabled = true;
+      saveState();
+      renderStorageSettings();
+      setFeedback(`내 폰 자동 저장 폴더 지정 완료: ${state.localFolderName}`);
+      speakText("자동 저장 폴더가 설정되었습니다.");
+    };
+
+    function renderStorageSettings() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.getLocalFolderName === "function") {
+        const nativeName = window.AndroidBridge.getLocalFolderName();
+        if (nativeName) state.localFolderName = nativeName;
+      }
+
+      document.getElementById("gdriveOnBtn").className = "seg-btn" + (state.gdriveEnabled ? " active-auto" : "");
+      document.getElementById("gdriveOffBtn").className = "seg-btn" + (!state.gdriveEnabled ? " active-manual" : "");
+      document.getElementById("gdriveUrlInput").value = state.gdriveUrl || "";
+      document.getElementById("gdriveStatusDesc").textContent = state.gdriveEnabled
+        ? (state.gdriveUrl ? "켜짐: 저장 시 구글 드라이브로 즉시 자동 전송됩니다." : "켜짐: Apps Script URL을 입력해 주세요.")
+        : "끄기: 구글 드라이브 자동 전송 안 함";
+
+      document.getElementById("localFolderOnBtn").className = "seg-btn" + (state.localFolderEnabled ? " active-auto" : "");
+      document.getElementById("localFolderOffBtn").className = "seg-btn" + (!state.localFolderEnabled ? " active-manual" : "");
+      document.getElementById("localFolderNameDisplay").textContent = state.localFolderName
+        ? `📁 ${state.localFolderName}`
+        : "선택된 폴더 없음";
+      document.getElementById("localFolderStatusDesc").textContent = state.localFolderEnabled
+        ? (state.localFolderName ? `켜짐: 저장 시 '${state.localFolderName}' 폴더에 즉시 저장됩니다.` : "켜짐: 위 '저장 폴더 선택' 버튼을 눌러 폴더를 고르세요.")
+        : "끄기: 지정 폴더 자동 저장 안 함 (네이버 MYBOX 등 자동 백업 폴더를 고르면 클라우드 연동 가능)";
+
+      const activeList = [];
+      if (state.gdriveEnabled && state.gdriveUrl) activeList.push("구글 드라이브");
+      if (state.localFolderEnabled && state.localFolderName) activeList.push("내 폰 폴더");
+      document.getElementById("storageSummaryBadge").textContent = activeList.length ? activeList.join(" + ") : "앱 내부만";
+    }
+
+    function getStamp() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    }
+
+    function triggerExternalAutoSave(category, recordText, photoDataUrl) {
+      const stamp = getStamp();
+      const textFileName = `${category}_${stamp}.txt`;
+      const photoFileName = `스냅_${stamp}.jpg`;
+      let photoBase64 = "";
+      if (photoDataUrl && photoDataUrl.includes(",")) {
+        photoBase64 = photoDataUrl.split(",")[1];
+      }
+
+      const savedTargets = [];
+
+      // 방법 2: 내 폰 지정 폴더 즉시 저장
+      if (state.localFolderEnabled && window.AndroidBridge && typeof window.AndroidBridge.saveTextToLocalFolder === "function") {
+        let ok = false;
+        if (recordText) {
+          ok = window.AndroidBridge.saveTextToLocalFolder(textFileName, recordText, "text/plain") || ok;
+        }
+        if (photoBase64 && typeof window.AndroidBridge.saveBase64ImageToLocalFolder === "function") {
+          ok = window.AndroidBridge.saveBase64ImageToLocalFolder(photoFileName, photoBase64) || ok;
+        }
+        if (ok) savedTargets.push("내 폰 폴더");
+      }
+
+      // 방법 1: 구글 드라이브(Apps Script) 즉시 전송
+      if (state.gdriveEnabled && state.gdriveUrl) {
+        const payload = {
+          backupJson: JSON.stringify(state, null, 2),
+          recordFileName: recordText ? textFileName : "",
+          recordText: recordText || "",
+          photoFileName: photoBase64 ? photoFileName : "",
+          photoBase64: photoBase64
+        };
+        fetch(state.gdriveUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+        savedTargets.push("구글 드라이브");
+      }
+
+      if (savedTargets.length) {
+        setFeedback(`외부 자동 저장 완료: ${savedTargets.join(" · ")}`);
+      }
+    }
+
+    function testGdriveSync() {
+      haptic(18);
+      if (!state.gdriveUrl) return alert("구글 드라이브 Apps Script 웹 앱 URL을 먼저 입력해 주세요.");
+      const payload = {
+        backupJson: JSON.stringify(state, null, 2),
+        recordFileName: `연결테스트_${getStamp()}.txt`,
+        recordText: `마이 드라이브 AI 구글 드라이브 연결 테스트 성공 (${new Date().toLocaleString("ko-KR")})`
+      };
+      fetch(state.gdriveUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).then(() => {
+        alert("구글 드라이브로 테스트 파일을 보냈습니다.\n구글 드라이브의 '마이_드라이브_AI_자동저장' 폴더를 확인해 주세요.");
+      }).catch(() => {
+        alert("전송에 실패했습니다. 인터넷 연결과 URL 주소를 확인해 주세요.");
+      });
     }
 
     function renderMotionButton() {
@@ -1113,7 +1534,7 @@
       pendingLaunchTitle = (title || cleanPlace).trim();
 
       document.getElementById("confirmNaviBadge").textContent = NAVI_NAMES[state.navi] || "네이버 길찾기";
-      document.getElementById("confirmGoBtn").textContent = `🚀 ${NAVI_NAMES[state.navi]}로 출발`;
+      document.getElementById("confirmGoBtn").innerHTML = `🚀 ${escapeHtml(NAVI_NAMES[state.navi])}로<br>출발`;
       document.getElementById("confirmPlaceInput").value = cleanPlace;
 
       const q = cleanPlace.toLowerCase();
@@ -1239,15 +1660,16 @@
             ...loadState(),
             ...d,
             confirmBeforeLaunch: d.confirmBeforeLaunch !== false,
-            schedules: Array.isArray(d.schedules) ? d.schedules : [],
-            savedPlaces: Array.isArray(d.savedPlaces) ? d.savedPlaces : [],
-            recentPlaces: Array.isArray(d.recentPlaces) ? d.recentPlaces : [],
-            memos: Array.isArray(d.memos) ? d.memos : [],
-            snaps: Array.isArray(d.snaps) ? d.snaps : [],
-            careLogs: Array.isArray(d.careLogs) ? d.careLogs : []
+            schedules: ensureIds(d.schedules),
+            savedPlaces: ensureIds(d.savedPlaces),
+            recentPlaces: ensureIds(d.recentPlaces),
+            memos: ensureIds(d.memos),
+            snaps: ensureIds(d.snaps),
+            careLogs: ensureIds(d.careLogs)
           };
           saveState();
           renderConfirmToggleButtons();
+          renderStorageSettings();
           setNavi(state.navi);
           renderModeSwitches();
           renderSchedules();
@@ -1272,7 +1694,7 @@
       state.btAuto = !!isAuto;
       renderModeSwitches();
       saveState();
-      if (state.btAuto) speakText("차량 블루투스 자동 알림을 켰습니다.");
+      if (state.btAuto) speakText("차량 블루투스 알림을 켰습니다.");
     }
 
     function updateBtKeyword() {
@@ -1307,8 +1729,8 @@
       if (btManualBtn) btManualBtn.className = "seg-btn" + (!state.btAuto ? " active-manual" : "");
       if (btModeDesc) {
         btModeDesc.textContent = state.btAuto
-          ? "자동: 차량 블루투스 연결 시 다음 일정 알림이 뜹니다."
-          : "수동: 차량 연결 시 자동 알림 꺼짐";
+          ? "켜짐: 차량 블루투스 연결 시 다음 일정 알림이 뜹니다."
+          : "끄기: 차량 연결 시 알림 꺼짐";
       }
       if (btKeywordInput) btKeywordInput.value = state.btKeyword || "";
 
@@ -1340,7 +1762,7 @@
       state.navi = NAVI_NAMES[key] ? key : "naver";
       document.querySelectorAll(".navi-btn").forEach(b => b.classList.toggle("active", b.dataset.navi === state.navi));
       document.getElementById("activeNaviBadge").textContent = `${NAVI_NAMES[state.navi]} 준비됨`;
-      document.getElementById("quickLaunchBtn").textContent = `🚀 ${NAVI_NAMES[state.navi]}로 바로 출발`;
+      document.getElementById("quickLaunchBtn").innerHTML = `🚀 ${escapeHtml(NAVI_NAMES[state.navi])}로<br>바로 출발`;
       saveState();
       renderSchedules();
       renderAddressBook();
@@ -1437,6 +1859,7 @@
       }
       saveState();
       renderAddressBook();
+      triggerExternalAutoSave("주소록", `[주소록] ${label || cleanPlace}\n분류: ${category}\n주소: ${cleanPlace}\n메모: ${memo || "-"}\n저장일시: ${new Date().toLocaleString("ko-KR")}`, "");
       return true;
     }
 
@@ -1460,10 +1883,22 @@
     }
 
     function deleteSavedById(id) {
+      if (!confirm("이 즐겨찾기 주소를 삭제할까요?")) return;
       haptic(12);
       state.savedPlaces = state.savedPlaces.filter(p => p.id !== id);
       saveState();
       renderAddressBook();
+      setFeedback("즐겨찾기 주소를 삭제했습니다.");
+    }
+
+    function clearAllSavedPlaces() {
+      if (!state.savedPlaces.length) return;
+      if (!confirm("저장된 즐겨찾기 주소를 모두 삭제할까요?")) return;
+      haptic(16);
+      state.savedPlaces = [];
+      saveState();
+      renderAddressBook();
+      setFeedback("즐겨찾기 주소록을 모두 비웠습니다.");
     }
 
     function launchRecentById(id) {
@@ -1543,7 +1978,7 @@
             ${p.memo ? `<div style="font-size:11.5px; color:var(--muted); margin-bottom:7px;">📝 ${escapeHtml(p.memo)}</div>` : `<div style="height:4px;"></div>`}
             <div class="btn-group">
               <button class="btn-cyber" style="min-height:38px; padding:7px 12px; font-size:12px;" onclick="launchSavedById(${p.id})">${naviLabel} 출발</button>
-              <button class="btn-danger" style="min-height:38px; padding:7px 11px; font-size:12px;" onclick="deleteSavedById(${p.id})">삭제</button>
+              <button class="btn-danger" style="min-height:38px; padding:7px 12px; font-size:12px;" onclick="deleteSavedById(${p.id})">삭제</button>
             </div>
           </div>
         `).join("");
@@ -1655,6 +2090,38 @@
       return { title, time: formattedTime, place: place || title };
     }
 
+    function parseKoreanVoiceCare(rawText) {
+      let text = rawText.replace(/,/g, "").trim();
+      let type = "주유/충전";
+      if (/(정비|오일|타이어|브레이크|배터리|소모품|수리|점검)/.test(text)) type = "정비/소모품";
+      else if (/(세차|용품|와이퍼|방향제|워셔액)/.test(text)) type = "세차/용품";
+      else if (/(통행료|톨게이트|하이패스|주차)/.test(text)) type = "통행료/주차";
+      else if (/(주유|기름|휘발유|경유|충전|전기|LPG)/i.test(text)) type = "주유/충전";
+
+      let odo = "";
+      const odoMatch = text.match(/(\d+(?:\.\d+)?)\s*(키로|킬로|km|킬로미터)/i);
+      if (odoMatch) {
+        odo = String(Math.round(parseFloat(odoMatch[1])));
+        text = text.replace(odoMatch[0], "");
+      }
+
+      let cost = "";
+      const manMatch = text.match(/(\d+)\s*만\s*(\d+)?\s*천?\s*원?/);
+      const wonMatch = text.match(/(\d+)\s*원/);
+      if (manMatch) {
+        const man = parseInt(manMatch[1], 10) * 10000;
+        const rest = manMatch[2] ? parseInt(manMatch[2], 10) * (manMatch[2].length === 1 ? 1000 : 1) : 0;
+        cost = String(man + rest);
+        text = text.replace(manMatch[0], "");
+      } else if (wonMatch) {
+        cost = wonMatch[1];
+        text = text.replace(wonMatch[0], "");
+      }
+
+      const note = text.replace(/\s+/g, " ").trim() || rawText.trim();
+      return { type, odo, cost, note };
+    }
+
     function startVoiceRecognition(target = "memo") {
       haptic(20);
       pendingSpeechTarget = target;
@@ -1675,16 +2142,16 @@
       const target = pendingSpeechTarget || mode || "memo";
       pendingSpeechTarget = null;
       if (!text) return;
+      const spoken = text.trim();
 
       if (target === "quickPlace") {
-        const spoken = text.trim();
         document.getElementById("quickPlaceInput").value = spoken;
         launchNaviTo(spoken, spoken);
         return;
       }
 
       if (target === "schedule") {
-        const parsed = parseKoreanVoiceSchedule(text);
+        const parsed = parseKoreanVoiceSchedule(spoken);
         if (state.voiceAuto) {
           state.schedules.unshift({
             id: genId(),
@@ -1695,20 +2162,61 @@
           saveState();
           renderSchedules();
           renderAddressBook();
+          triggerExternalAutoSave("일정", `[음성 일정] ${parsed.title}\n시간: ${parsed.time || "-"}\n목적지: ${parsed.place}\n등록일시: ${new Date().toLocaleString("ko-KR")}`, "");
           setFeedback(`음성 일정 자동 등록 완료: ${parsed.title} (${parsed.place})`);
           speakText(`${parsed.place} ${parsed.title} 일정이 자동으로 등록되었습니다.`);
         } else {
           document.getElementById("schTitle").value = parsed.title;
           document.getElementById("schTime").value = parsed.time;
           document.getElementById("schPlace").value = parsed.place;
-          setFeedback(`음성 입력 완료: 확인 후 '일정 추가' 버튼을 눌러 저장하세요.`);
+          setFeedback("음성 입력 완료: 확인 후 '일정 추가' 버튼을 눌러 저장하세요.");
           speakText("입력칸에 일정을 채웠습니다. 확인 후 일정 추가 버튼을 눌러주세요.");
         }
         return;
       }
 
+      if (target === "addressSearch") {
+        document.getElementById("addressSearchInput").value = spoken;
+        renderAddressBook();
+        setFeedback(`주소록 음성 검색: "${spoken}"`);
+        return;
+      }
+
+      if (target === "address") {
+        const parts = spoken.split(/\s+/);
+        if (parts.length >= 2) {
+          document.getElementById("addrLabel").value = parts[0];
+          document.getElementById("addrPlace").value = parts.slice(1).join(" ");
+        } else {
+          document.getElementById("addrLabel").value = spoken;
+          document.getElementById("addrPlace").value = spoken;
+        }
+        setFeedback("주소록 입력칸에 음성을 채웠습니다. 확인 후 저장을 눌러주세요.");
+        speakText("주소록 입력칸에 채웠습니다. 확인 후 저장 버튼을 눌러주세요.");
+        return;
+      }
+
+      if (target === "snap") {
+        const snapBox = document.getElementById("snapNote");
+        snapBox.value = snapBox.value ? `${snapBox.value} ${spoken}` : spoken;
+        setFeedback(`주차·스냅 메모 입력 완료: ${spoken}`);
+        speakText("주차 메모를 입력했습니다. 저장 버튼을 눌러 보관함에 저장하세요.");
+        return;
+      }
+
+      if (target === "care") {
+        const parsed = parseKoreanVoiceCare(spoken);
+        document.getElementById("careType").value = parsed.type;
+        if (parsed.odo) document.getElementById("careOdo").value = parsed.odo;
+        if (parsed.cost) document.getElementById("careCost").value = parsed.cost;
+        document.getElementById("careNote").value = parsed.note;
+        setFeedback("내 차 장부 입력칸에 음성을 채웠습니다. 확인 후 기록 추가를 눌러주세요.");
+        speakText("장부 입력칸에 채웠습니다. 확인 후 기록 추가 버튼을 눌러주세요.");
+        return;
+      }
+
       const box = document.getElementById("voiceNoteInput");
-      box.value = box.value ? `${box.value} ${text}` : text;
+      box.value = box.value ? `${box.value} ${spoken}` : spoken;
     };
 
     function addSchedule() {
@@ -1717,14 +2225,18 @@
       const time = document.getElementById("schTime").value;
       const place = document.getElementById("schPlace").value.trim();
       if (!title && !place) return alert("일정 제목이나 목적지를 입력해 주세요.");
-      state.schedules.unshift({ id: genId(), title: title || "개인 일정", time: time || "-", place: place || title });
+      const finalTitle = title || "개인 일정";
+      const finalTime = time || "-";
+      const finalPlace = place || finalTitle;
+      state.schedules.unshift({ id: genId(), title: finalTitle, time: finalTime, place: finalPlace });
       document.getElementById("schTitle").value = "";
       document.getElementById("schTime").value = "";
       document.getElementById("schPlace").value = "";
       saveState();
       renderSchedules();
       renderAddressBook();
-      setFeedback(`일정이 추가되었습니다: ${title || place}`);
+      setFeedback(`일정이 추가되었습니다: ${finalTitle}`);
+      triggerExternalAutoSave("일정", `[일정] ${finalTitle}\n시간: ${finalTime}\n목적지: ${finalPlace}\n등록일시: ${new Date().toLocaleString("ko-KR")}`, "");
     }
 
     function launchScheduleById(id) {
@@ -1747,6 +2259,18 @@
       saveState();
       renderSchedules();
       renderAddressBook();
+      setFeedback("일정을 삭제했습니다.");
+    }
+
+    function clearAllSchedules() {
+      if (!state.schedules.length) return;
+      if (!confirm("등록된 모든 일정을 삭제할까요?")) return;
+      haptic(16);
+      state.schedules = [];
+      saveState();
+      renderSchedules();
+      renderAddressBook();
+      setFeedback("일정 목록을 모두 비웠습니다.");
     }
 
     function speakNextSchedule() {
@@ -1810,22 +2334,50 @@
     function saveVoiceMemo() {
       haptic(15);
       const text = document.getElementById("voiceNoteInput").value.trim();
-      if (!text) return;
-      state.memos.unshift({ time: new Date().toLocaleString("ko-KR"), text });
+      if (!text) return alert("저장할 메모 내용을 입력해 주세요.");
+      const nowStr = new Date().toLocaleString("ko-KR");
+      state.memos.unshift({ id: genId(), time: nowStr, text });
       document.getElementById("voiceNoteInput").value = "";
       saveState();
       renderMemos();
+      setFeedback("음성 메모를 저장했습니다.");
+      triggerExternalAutoSave("음성메모", `[음성 메모]\n시간: ${nowStr}\n내용: ${text}`, "");
+    }
+
+    function deleteMemo(id) {
+      haptic(12);
+      state.memos = state.memos.filter(m => m.id !== id);
+      saveState();
+      renderMemos();
+      setFeedback("음성 메모를 삭제했습니다.");
+    }
+
+    function clearAllMemos() {
+      if (!state.memos.length) return;
+      if (!confirm("저장된 음성 메모를 모두 삭제할까요?")) return;
+      haptic(16);
+      state.memos = [];
+      saveState();
+      renderMemos();
+      setFeedback("음성 메모를 모두 비웠습니다.");
     }
 
     function renderMemos() {
       const el = document.getElementById("memoList");
+      const badge = document.getElementById("memoCountBadge");
+      if (badge) badge.textContent = `${state.memos.length}건`;
+
       if (!state.memos.length) {
         el.textContent = "저장된 음성 메모가 없습니다.";
         return;
       }
       el.innerHTML = state.memos.map(m => `
-        <div style="padding:8px 0; border-bottom:1px solid rgba(148,163,184,0.18);">
-          <strong style="color:#67e8f9; font-size:11.5px;">[${escapeHtml(m.time)}]</strong><br/>${escapeHtml(m.text)}
+        <div class="memo-row">
+          <div style="flex:1; min-width:0;">
+            <strong style="color:#67e8f9; font-size:11.5px;">[${escapeHtml(m.time)}]</strong><br/>
+            <span style="word-break:break-word;">${escapeHtml(m.text)}</span>
+          </div>
+          <button class="btn-danger btn-sm" style="flex-shrink:0;" onclick="deleteMemo(${m.id})">삭제</button>
         </div>
       `).join("");
     }
@@ -1848,34 +2400,123 @@
       );
     }
 
-    function handleSnapUpload(event) {
+    function handleSnapFileSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const cat = document.getElementById("snapCategory").value;
-      const note = document.getElementById("snapNote").value.trim() || "-";
-      const gps = document.getElementById("gpsStatus").textContent;
       const reader = new FileReader();
       reader.onload = (e) => {
-        state.snaps.unshift({ date: new Date().toLocaleString("ko-KR"), cat, note, gps, dataUrl: e.target.result });
-        document.getElementById("snapNote").value = "";
-        saveState();
-        renderSnaps();
+        pendingSnapDataUrl = e.target.result;
+        document.getElementById("snapPreviewImg").src = pendingSnapDataUrl;
+        document.getElementById("snapPreviewBox").style.display = "block";
+        setFeedback("사진이 선택되었습니다. '스냅 보관함에 저장' 버튼을 누르면 저장됩니다.");
       };
       reader.readAsDataURL(file);
     }
 
+    function clearPendingSnapPhoto() {
+      pendingSnapDataUrl = "";
+      document.getElementById("snapFile").value = "";
+      document.getElementById("snapPreviewBox").style.display = "none";
+    }
+
+    function saveSnapRecord() {
+      haptic(18);
+      const cat = document.getElementById("snapCategory").value;
+      const note = document.getElementById("snapNote").value.trim();
+      const gps = document.getElementById("gpsStatus").textContent;
+
+      if (!pendingSnapDataUrl && !note) {
+        return alert("주차 메모를 입력하거나 사진을 선택한 뒤 저장해 주세요.");
+      }
+
+      const nowStr = new Date().toLocaleString("ko-KR");
+      const savedPhoto = pendingSnapDataUrl || "";
+
+      state.snaps.unshift({
+        id: genId(),
+        date: nowStr,
+        cat,
+        note: note || "-",
+        gps,
+        dataUrl: savedPhoto
+      });
+
+      document.getElementById("snapNote").value = "";
+      clearPendingSnapPhoto();
+      saveState();
+
+      snapFolderOpen = true;
+      renderSnaps();
+      setFeedback("스냅 보관함에 저장되었습니다. (맨 위에 최신 기록 표시)");
+      speakText("스냅 보관함에 저장되었습니다.");
+
+      triggerExternalAutoSave(
+        "주차스냅",
+        `[주차·스냅] ${cat}\n메모: ${note || "-"}\nGPS: ${gps}\n일시: ${nowStr}`,
+        savedPhoto
+      );
+    }
+
+    function toggleSnapFolder() {
+      haptic(14);
+      snapFolderOpen = !snapFolderOpen;
+      renderSnaps();
+    }
+
+    function deleteSnap(id) {
+      if (!confirm("이 스냅 기록을 삭제할까요?")) return;
+      haptic(12);
+      state.snaps = state.snaps.filter(s => s.id !== id);
+      saveState();
+      renderSnaps();
+      setFeedback("스냅 기록을 삭제했습니다.");
+    }
+
+    function clearAllSnaps() {
+      if (!state.snaps.length) return;
+      if (!confirm("스냅 보관함의 모든 기록을 삭제할까요?")) return;
+      haptic(16);
+      state.snaps = [];
+      saveState();
+      renderSnaps();
+      setFeedback("스냅 보관함을 모두 비웠습니다.");
+    }
+
     function renderSnaps() {
+      const countEl = document.getElementById("snapFolderCount");
+      const previewTextEl = document.getElementById("snapFolderPreviewText");
+      const arrowEl = document.getElementById("snapFolderArrow");
+      const bodyEl = document.getElementById("snapFolderBody");
       const el = document.getElementById("snapGallery");
+
+      if (countEl) countEl.textContent = `${state.snaps.length}건`;
+      if (previewTextEl) {
+        previewTextEl.textContent = state.snaps.length
+          ? `최근: [${state.snaps[0].cat}] ${state.snaps[0].note} (${state.snaps[0].date})`
+          : "저장된 스냅이 없습니다. 클릭해서 보관함을 확인하세요.";
+      }
+      if (arrowEl) arrowEl.textContent = snapFolderOpen ? "▲" : "▼";
+      if (bodyEl) bodyEl.style.display = snapFolderOpen ? "block" : "none";
+
       if (!state.snaps.length) {
-        el.innerHTML = `<div class="info-box">등록된 사진 기록이 없습니다.</div>`;
+        el.innerHTML = `<div style="padding:10px; color:var(--muted); font-size:12.5px;">보관함에 등록된 스냅이 없습니다.</div>`;
         return;
       }
-      el.innerHTML = state.snaps.map(s => `
+
+      el.innerHTML = state.snaps.map((s, idx) => `
         <div class="snap-card">
-          <img src="${s.dataUrl}" alt="${escapeHtml(s.cat)}" />
-          <div><strong style="color:#67e8f9;">[${escapeHtml(s.cat)}]</strong> ${escapeHtml(s.note)}</div>
-          <div style="color:var(--muted); font-size:11px; margin-top:2px;">${escapeHtml(s.date)}</div>
-          <div style="color:var(--muted); font-size:10.5px;">${escapeHtml(s.gps)}</div>
+          ${s.dataUrl ? `<img src="${s.dataUrl}" alt="${escapeHtml(s.cat)}" />` : ""}
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div style="flex:1;">
+              <div>
+                ${idx === 0 ? `<span class="latest-pill">최신</span>` : ""}
+                <strong style="color:#67e8f9;">[${escapeHtml(s.cat)}]</strong> ${escapeHtml(s.note)}
+              </div>
+              <div style="color:var(--muted); font-size:11px; margin-top:4px;">🕒 ${escapeHtml(s.date)}</div>
+              <div style="color:var(--muted); font-size:10.5px; margin-top:2px;">📍 ${escapeHtml(s.gps)}</div>
+            </div>
+            <button class="btn-danger btn-sm" style="flex-shrink:0;" onclick="deleteSnap(${s.id})">삭제</button>
+          </div>
         </div>
       `).join("");
     }
@@ -1886,23 +2527,53 @@
       const odo = Number(document.getElementById("careOdo").value || 0);
       const cost = Number(document.getElementById("careCost").value || 0);
       const note = document.getElementById("careNote").value.trim() || "-";
-      state.careLogs.unshift({ date: new Date().toISOString().slice(0, 10), type, odo, cost, note });
+      const dateStr = new Date().toISOString().slice(0, 10);
+      state.careLogs.unshift({ id: genId(), date: dateStr, type, odo, cost, note });
       document.getElementById("careCost").value = "";
       document.getElementById("careNote").value = "";
       saveState();
       renderCareLogs();
+      setFeedback("내 차 장부에 기록을 추가했습니다.");
+      triggerExternalAutoSave("내차장부", `[내 차 장부]\n날짜: ${dateStr}\n항목: ${type}\n주행거리: ${odo}km\n금액: ${cost}원\n메모: ${note}`, "");
+    }
+
+    function deleteCareLog(id) {
+      if (!confirm("이 장부 기록을 삭제할까요?")) return;
+      haptic(12);
+      state.careLogs = state.careLogs.filter(r => r.id !== id);
+      saveState();
+      renderCareLogs();
+      setFeedback("내 차 장부 기록을 삭제했습니다.");
+    }
+
+    function clearAllCareLogs() {
+      if (!state.careLogs.length) return;
+      if (!confirm("내 차 장부의 모든 기록을 삭제할까요?")) return;
+      haptic(16);
+      state.careLogs = [];
+      saveState();
+      renderCareLogs();
+      setFeedback("내 차 장부를 모두 비웠습니다.");
     }
 
     function renderCareLogs() {
       const total = state.careLogs.reduce((sum, r) => sum + (Number(r.cost) || 0), 0);
       document.getElementById("careSummary").textContent = `총 지출: ${total.toLocaleString("ko-KR")}원 | 기록: ${state.careLogs.length}건`;
-      document.getElementById("careTableBody").innerHTML = state.careLogs.map(r => `
+
+      const tbody = document.getElementById("careTableBody");
+      if (!state.careLogs.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:14px;">등록된 장부 기록이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.careLogs.map(r => `
         <tr>
           <td>${escapeHtml(r.date)}</td>
           <td>${escapeHtml(r.type)}</td>
           <td>${Number(r.odo).toLocaleString("ko-KR")} km</td>
           <td>${Number(r.cost).toLocaleString("ko-KR")}원</td>
           <td>${escapeHtml(r.note)}</td>
+          <td><button class="btn-danger btn-sm" onclick="deleteCareLog(${r.id})">삭제</button></td>
         </tr>
       `).join("");
     }
@@ -1933,6 +2604,7 @@
 
     renderMotionButton();
     renderConfirmToggleButtons();
+    renderStorageSettings();
     renderModeSwitches();
     setNavi(state.navi);
     renderSchedules();
