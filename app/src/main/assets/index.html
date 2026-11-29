@@ -298,7 +298,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 7px;
-      margin-bottom: 11px;
+      margin-bottom: 10px;
     }
     .navi-btn {
       padding: 10px 4px;
@@ -335,25 +335,42 @@
       box-shadow: 0 3px 0 #172554, 0 5px 12px rgba(37, 99, 235, 0.25);
     }
 
-    /* 원터치 자주 가는 곳 */
-    .pinned-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    /* 한 줄 최대 5개 상단 고정 칩 바 */
+    .pinned-strip {
+      display: flex;
+      align-items: center;
       gap: 6px;
-      margin-bottom: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 2px 1px 4px;
+      margin-bottom: 8px;
     }
-    .pinned-btn {
-      background: var(--primary-tint);
-      border: 1px solid #bfe4cf;
-      color: #145c3c;
-      border-radius: 10px;
-      padding: 8px 6px;
-      font-size: 12.5px;
+    .pinned-strip::-webkit-scrollbar { display: none; }
+    .pinned-chip {
+      flex: 0 0 auto;
+      max-width: 112px;
+      background: linear-gradient(180deg, #f2fbf6 0%, #dcf2e5 100%);
+      border: 1px solid #b3dec5;
+      color: #125638;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
       font-weight: 700;
+      letter-spacing: -0.02em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       cursor: pointer;
+      box-shadow:
+        0 2px 0 #b7d8c4,
+        0 3px 6px rgba(18, 86, 56, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .pinned-chip:active {
+      transform: translateY(1.5px);
+      box-shadow: 0 1px 0 #b7d8c4, 0 1px 3px rgba(18, 86, 56, 0.08);
     }
 
     /* 설정·백업 단독 화면 */
@@ -799,7 +816,7 @@
       </div>
     </div>
 
-    <!-- ③ 주차 스냅 탭 (카메라 촬영 + 앨범 선택 분리) -->
+    <!-- ③ 주차 스냅 탭 -->
     <div class="tab-panel" id="panel-snap">
       <div class="card">
         <div class="row-between" style="margin-bottom:10px;">
@@ -828,7 +845,6 @@
               <span id="snapGpsText" class="hint"></span>
             </div>
 
-            <!-- 카메라 촬영 / 앨범 선택 분리 -->
             <div class="row">
               <button type="button" class="btn btn-soft grow" onclick="openSnapCamera()">
                 <svg class="ico" style="width:16px;height:16px;"><use href="#ico-cam"></use></svg>카메라 촬영
@@ -932,6 +948,7 @@
 <script>
 const STORAGE_KEY = "my_personal_drive_ai_v1";
 const MAX_SNAPS = 20;
+const MAX_PINNED = 5;
 let pendingPhotoDataUrl = "";
 let pendingGps = "";
 let pendingFavLat = null;
@@ -1842,8 +1859,8 @@ function togglePinFavorite(id) {
   if (!target) return;
   if (!target.pinned) {
     const pinnedCount = state.favorites.filter((f) => f.pinned).length;
-    if (pinnedCount >= 3) {
-      return showToast("상단 원터치 버튼은 최대 3개까지 고정할 수 있습니다.");
+    if (pinnedCount >= MAX_PINNED) {
+      return showToast(`상단 고정은 최대 ${MAX_PINNED}개까지 가능합니다.`);
     }
   }
   target.pinned = !target.pinned;
@@ -1865,7 +1882,7 @@ function deleteRecent(address) {
   renderAddressTab();
 }
 
-/* ========== ③ 주차 스냅 (네이티브 카메라 + 앨범 분리) ========== */
+/* ========== ③ 주차 스냅 ========== */
 function captureGps() {
   if (!navigator.geolocation) return showToast("GPS를 지원하지 않는 환경입니다.");
   navigator.geolocation.getCurrentPosition(
@@ -2102,14 +2119,14 @@ function renderNaviButtons() {
 }
 
 function renderPinnedButtons() {
-  const pinned = state.favorites.filter((f) => f.pinned).slice(0, 3);
+  const pinned = state.favorites.filter((f) => f.pinned).slice(0, MAX_PINNED);
   const el = document.getElementById("pinnedArea");
   if (!pinned.length) {
     el.innerHTML = "";
     return;
   }
-  el.innerHTML = `<div class="pinned-grid">${pinned.map((f) =>
-    `<button class="pinned-btn" onclick="requestNavi('${escJs(f.address)}', ${f.lat ?? "null"}, ${f.lng ?? "null"})">${esc(f.name)}</button>`
+  el.innerHTML = `<div class="pinned-strip">${pinned.map((f) =>
+    `<button class="pinned-chip" title="${esc(f.name)}" onclick="requestNavi('${escJs(f.address)}', ${f.lat ?? "null"}, ${f.lng ?? "null"})">${esc(f.name)}</button>`
   ).join("")}</div>`;
 }
 
