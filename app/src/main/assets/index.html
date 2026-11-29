@@ -6,17 +6,17 @@
   <title>마이 드라이브 AI</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-soft: #263348;
+      --bg: #0b1120;
+      --card: #162033;
+      --card-inner: #0f172a;
       --border: #334155;
       --text: #f8fafc;
       --muted: #cbd5e1;
-      --accent: #38bdf8;
+      --blue: #38bdf8;
       --green: #22c55e;
-      --yellow: #facc15;
+      --amber: #f59e0b;
+      --purple: #a855f7;
       --red: #ef4444;
-      --orange: #f97316;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -25,99 +25,149 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-      font-size: 16px;
+      font-size: 15px;
       line-height: 1.45;
     }
-    .wrap { max-width: 720px; margin: 0 auto; }
+    .wrap { max-width: 680px; margin: 0 auto; }
 
-    /* 상단 헤더 */
+    /* 상단 헤더: 무조건 1줄 정렬 */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      padding: 4px 2px;
     }
-    .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
-    .brand small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+    .brand {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 공통 버튼 */
     .btn {
       border: 1px solid var(--border);
-      background: var(--card-soft);
+      background: #24324a;
       color: var(--text);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 15px;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 14px;
       font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
       cursor: pointer;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
     .btn-green { background: #15803d; border-color: #22c55e; color: #fff; }
-    .btn-yellow { background: #ca8a04; border-color: #facc15; color: #0f172a; }
+    .btn-amber { background: #d97706; border-color: #fbbf24; color: #fff; }
     .btn-red { background: #b91c1c; border-color: #ef4444; color: #fff; }
-    .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 9px; }
+    .btn-sm { padding: 7px 10px; font-size: 13px; border-radius: 8px; }
+    .btn-full { width: 100%; text-align: center; }
 
+    /* 토스트 안내 */
     .toast {
       display: none;
       background: #0c4a6e;
-      border: 1px solid var(--accent);
+      border: 1px solid var(--blue);
       color: #e0f2fe;
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-radius: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       font-size: 14px;
       font-weight: 600;
     }
     .toast.show { display: block; }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
+    /* 입력칸 */
+    input, select, textarea {
+      width: 100%;
+      background: #090f1d;
+      color: var(--text);
+      border: 1px solid #3b4c68;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    textarea { min-height: 74px; resize: vertical; }
+
+    /* 레이아웃 유틸 */
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row-wrap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row-between { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    .grow { flex: 1; min-width: 0; }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+    .hint { font-size: 13px; color: var(--muted); }
+
+    /* 스위치 */
+    .seg {
+      display: inline-flex;
+      border: 1px solid #475569;
+      border-radius: 9px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .seg button {
+      border: 0;
+      background: #0f172a;
+      color: var(--muted);
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .seg button.on { background: #16a34a; color: #fff; }
+    .seg button.off { background: #475569; color: #fff; }
+
+    /* 설정 서랍: 확연히 다른 배경/테두리 */
+    .settings-drawer {
+      display: none;
+      background: #1d1b2e;
+      border: 2px solid var(--amber);
       border-radius: 16px;
       padding: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    .card-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin: 0 0 10px;
+    .settings-drawer.open { display: block; }
+    .settings-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #3f3863;
     }
-    .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
-
-    /* 설정 서랍 */
-    .settings-drawer { display: none; }
-    .settings-drawer.open { display: block; }
-    .sub-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
+    .settings-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fde68a;
+      white-space: nowrap;
+    }
+    .setting-box {
+      background: #12101f;
+      border: 1px solid #373056;
       border-radius: 12px;
       padding: 12px;
       margin-top: 10px;
     }
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .row-between { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-    .grow { flex: 1; min-width: 140px; }
-
-    input, select, textarea {
-      width: 100%;
-      background: #0b1220;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 15px;
-      font-family: inherit;
+    .setting-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 8px;
     }
-    textarea { min-height: 70px; resize: vertical; }
 
-    /* 블루투스 한 줄 카드 */
-    .bt-bar {
-      background: #172554;
-      border: 1px solid #3b82f6;
+    /* 영역 1: 차량 블루투스 카드 (파란 계열 구분) */
+    .section-bt {
+      background: #10203d;
+      border: 1px solid #2563eb;
+      border-left: 5px solid #3b82f6;
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 12px;
@@ -129,103 +179,147 @@
       font-weight: 600;
     }
 
-    /* 내비 선택 */
+    /* 영역 2: 내비 & 빠른 출발 카드 (청록 계열 구분) */
+    .section-navi {
+      background: #0f2529;
+      border: 1px solid #0d9488;
+      border-left: 5px solid #14b8a6;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
     .navi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 10px;
     }
     .navi-btn {
-      padding: 12px 6px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: var(--card-soft);
+      padding: 11px 4px;
+      border-radius: 10px;
+      border: 2px solid #2a464b;
+      background: #163237;
       color: var(--muted);
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14px;
+      white-space: nowrap;
       cursor: pointer;
     }
     .navi-btn.active.naver { background: #14532d; border-color: #22c55e; color: #fff; }
     .navi-btn.active.kakao { background: #713f12; border-color: #facc15; color: #fef08a; }
     .navi-btn.active.tmap  { background: #1e3a8a; border-color: #38bdf8; color: #fff; }
 
-    /* 원터치 자주 가는 곳 */
     .pinned-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 10px;
     }
     .pinned-btn {
-      background: #1e3a5f;
-      border: 1px solid #38bdf8;
+      background: #164e63;
+      border: 1px solid #22d3ee;
       color: #fff;
-      border-radius: 12px;
-      padding: 11px 8px;
-      font-size: 14px;
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 13px;
       font-weight: 800;
-      text-align: center;
-      cursor: pointer;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      cursor: pointer;
     }
 
-    /* 2x2 메인 탭 */
-    .tab-grid {
+    /* 영역 3: 4개 메뉴 가로 1줄 통합 네모 바 */
+    .tab-bar {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      background: #162033;
+      border: 2px solid #475569;
+      border-radius: 14px;
+      overflow: hidden;
       margin-bottom: 12px;
     }
     .tab-btn {
-      padding: 13px 10px;
-      border-radius: 14px;
-      border: 2px solid var(--border);
-      background: var(--card);
+      border: 0;
+      border-right: 1px solid #334155;
+      background: transparent;
       color: var(--muted);
-      font-size: 15px;
+      padding: 10px 2px;
+      font-size: 13px;
       font-weight: 800;
+      line-height: 1.25;
+      text-align: center;
+      white-space: nowrap;
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: #0369a1;
-      border-color: #38bdf8;
-      color: #fff;
-    }
+    .tab-btn:last-child { border-right: 0; }
+    .tab-btn .ico { display: block; font-size: 17px; margin-bottom: 2px; }
+    .tab-btn.active.t-schedule { background: #0284c7; color: #fff; }
+    .tab-btn.active.t-address  { background: #b45309; color: #fff; }
+    .tab-btn.active.t-snap     { background: #7e22ce; color: #fff; }
+    .tab-btn.active.t-log      { background: #047857; color: #fff; }
+
+    /* 영역 4: 각 카테고리별 본문 카드 (상단 컬러바로 명확히 구분) */
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card.theme-schedule { border-top-color: #38bdf8; }
+    .card.theme-address  { border-top-color: #f59e0b; }
+    .card.theme-snap     { border-top-color: #a855f7; }
+    .card.theme-log      { border-top-color: #22c55e; }
+
+    .card-head {
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #293548;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card-inner);
+      border: 1px solid #2b3950;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
     /* 목록 아이템 */
     .item {
-      background: #0b1220;
-      border: 1px solid var(--border);
+      background: var(--card-inner);
+      border: 1px solid #2b3950;
       border-radius: 12px;
       padding: 12px;
       margin-top: 8px;
     }
-    .item-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
     .badge {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       background: #1e3a8a;
       color: #bfdbfe;
+      white-space: nowrap;
     }
     .badge-next { background: #15803d; color: #dcfce7; }
     .badge-pin { background: #a16207; color: #fef08a; }
     .item-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 
-    /* 스냅 이미지 */
     .snap-img {
       width: 100%;
       max-height: 240px;
@@ -235,26 +329,12 @@
       border: 1px solid var(--border);
     }
 
-    /* 스위치 버튼 */
-    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-    .seg button {
-      border: 0;
-      background: #0b1220;
-      color: var(--muted);
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .seg button.on { background: #16a34a; color: #fff; }
-    .seg button.off { background: #475569; color: #fff; }
-
     /* 모달 */
     .modal-bg {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.8);
+      background: rgba(2, 6, 23, 0.82);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -263,9 +343,9 @@
     .modal-bg.open { display: flex; }
     .modal-box {
       width: 100%;
-      max-width: 440px;
+      max-width: 420px;
       background: var(--card);
-      border: 1px solid var(--accent);
+      border: 2px solid var(--blue);
       border-radius: 16px;
       padding: 18px;
     }
@@ -273,87 +353,79 @@
 </head>
 <body>
 <div class="wrap">
-  <!-- 상단 헤더 -->
+  <!-- 상단 1줄 헤더 -->
   <div class="topbar">
-    <div class="brand">
-      🚘 마이 드라이브 AI
-      <small>내비 · 일정 · 주소록 · 주차 · 장부</small>
-    </div>
-    <button class="btn" id="toggleSettingsBtn" onclick="toggleSettings()">⚙️ 설정 · 저장소 · 백업</button>
+    <div class="brand">🚘 마이 드라이브 AI</div>
+    <button class="btn btn-amber btn-sm" id="toggleSettingsBtn" onclick="toggleSettings()">⚙️ 설정·백업</button>
   </div>
 
   <div id="toast" class="toast"></div>
 
-  <!-- 접히는 설정 서랍 (자동 저장소, 출발확인, 백업·복원) -->
-  <div id="settingsDrawer" class="card settings-drawer">
-    <div class="card-title">
-      <span>⚙️ 설정 · 자동 저장소 · 백업</span>
+  <!-- 별도 배경색 설정·저장소·백업 영역 -->
+  <div id="settingsDrawer" class="settings-drawer">
+    <div class="settings-header">
+      <span class="settings-title">⚙️ 설정 · 저장소 · 백업</span>
       <button class="btn btn-sm" onclick="toggleSettings()">닫기</button>
     </div>
 
-    <!-- 출발 전 확인 팝업 -->
-    <div class="sub-box row-between">
-      <div>
-        <strong>출발 전 목적지 확인 팝업</strong>
-        <div class="hint" style="margin:2px 0 0;">내비 실행 전 목적지를 한 번 더 확인합니다.</div>
-      </div>
-      <div class="seg">
-        <button id="confirmOnBtn" onclick="setConfirmBeforeNavi(true)">켜기</button>
-        <button id="confirmOffBtn" onclick="setConfirmBeforeNavi(false)">끄기</button>
+    <div class="setting-box">
+      <div class="row-between">
+        <strong style="font-size:14px;">출발 전 목적지 확인 팝업</strong>
+        <div class="seg">
+          <button id="confirmOnBtn" onclick="setConfirmBeforeNavi(true)">켜기</button>
+          <button id="confirmOffBtn" onclick="setConfirmBeforeNavi(false)">끄기</button>
+        </div>
       </div>
     </div>
 
-    <!-- ① 구글 드라이브 자동 저장 -->
-    <div class="sub-box">
-      <div class="row-between">
-        <strong>① 구글 드라이브 자동 저장 (시트·폴더 정리)</strong>
+    <div class="setting-box">
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong style="font-size:14px;">① 구글 드라이브 자동 저장</strong>
         <div class="seg">
           <button id="gdOnBtn" onclick="setGdriveEnabled(true)">켜기</button>
           <button id="gdOffBtn" onclick="setGdriveEnabled(false)">끄기</button>
         </div>
       </div>
-      <div class="row" style="margin-top:8px;">
-        <input id="gdriveUrlInput" class="grow" placeholder="Apps Script 웹 앱 URL 붙여넣기 (https://script.google.com/...)" onchange="saveGdriveUrl()" />
+      <div class="stack">
+        <input id="gdriveUrlInput" placeholder="Apps Script 웹 앱 URL 붙여넣기" onchange="saveGdriveUrl()" />
+        <div class="row-wrap">
+          <button class="btn btn-sm btn-primary" onclick="testGdrive()">전송 테스트</button>
+          <button class="btn btn-sm btn-green" onclick="restoreFromGdrive()">☁️ 드라이브 최신 백업 복원</button>
+        </div>
+        <div class="hint">장부는 시트 표로 누적되고, 기록·사진은 월별 폴더에 자동 정리됩니다.</div>
       </div>
-      <div class="row" style="margin-top:8px;">
-        <button class="btn btn-sm btn-primary" onclick="testGdrive()">전송 테스트</button>
-        <button class="btn btn-sm btn-green" onclick="restoreFromGdrive()">☁️ 드라이브 최신 백업 바로 복원</button>
-      </div>
-      <div class="hint">※ 내 차 장부는 구글 시트에 표로 누적되고, 기록과 사진은 월별·분류별 폴더에 자동 정리됩니다.</div>
     </div>
 
-    <!-- ② 내 폰 지정 폴더 자동 저장 -->
-    <div class="sub-box">
-      <div class="row-between">
-        <strong>② 내 폰 지정 폴더 자동 저장</strong>
+    <div class="setting-box">
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong style="font-size:14px;">② 내 폰 지정 폴더 자동 저장</strong>
         <div class="seg">
           <button id="lfOnBtn" onclick="setLocalFolderEnabled(true)">켜기</button>
           <button id="lfOffBtn" onclick="setLocalFolderEnabled(false)">끄기</button>
         </div>
       </div>
-      <div class="row" style="margin-top:8px;">
-        <button class="btn btn-sm btn-primary" onclick="pickLocalFolder()">📁 저장 폴더 선택</button>
-        <span id="localFolderLabel" class="hint" style="margin:0;">선택된 폴더 없음</span>
+      <div class="row-wrap">
+        <button class="btn btn-sm btn-primary" onclick="pickLocalFolder()">📁 폴더 선택</button>
+        <span id="localFolderLabel" class="hint">선택된 폴더 없음</span>
       </div>
     </div>
 
-    <!-- ③ 수동 JSON 백업/복원 -->
-    <div class="sub-box">
-      <strong>③ 파일 백업 및 복원 (전체 데이터)</strong>
-      <div class="row" style="margin-top:8px;">
+    <div class="setting-box">
+      <div class="setting-label">③ 전체 데이터 파일 백업 / 복원</div>
+      <div class="row-wrap">
         <button class="btn btn-sm btn-green" onclick="exportBackupJson()">💾 백업 저장(.json)</button>
-        <label class="btn btn-sm btn-yellow" style="display:inline-block;">
-          📂 백업 파일 불러오기
+        <label class="btn btn-sm btn-amber" style="display:inline-block;">
+          📂 백업 불러오기
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)" />
         </label>
       </div>
     </div>
   </div>
 
-  <!-- 차량 블루투스 알림 카드 -->
-  <div class="bt-bar">
-    <div class="row-between">
-      <strong>🚘 차량 블루투스 자동 알림</strong>
+  <!-- 영역 1: 차량 블루투스 -->
+  <div class="section-bt">
+    <div class="row-between" style="margin-bottom:8px;">
+      <strong style="font-size:15px; white-space:nowrap;">🚘 차량 블루투스 알림</strong>
       <div class="row">
         <div class="seg">
           <button id="btOnBtn" onclick="setBtAuto(true)">켜기</button>
@@ -362,51 +434,61 @@
         <button class="btn btn-sm btn-primary" onclick="testBluetooth()">테스트</button>
       </div>
     </div>
-    <div class="row" style="margin-top:8px;">
-      <input id="btKeywordInput" class="grow" placeholder="내 차량 블루투스 이름 일부 (예: mycar 또는 MY)" oninput="saveBtKeyword()" />
-      <button class="btn btn-sm" onclick="speakNextSchedule()">🔊 일정 듣기</button>
+    <div class="row">
+      <input id="btKeywordInput" class="grow" placeholder="내 차 블루투스 이름 (예: mycar)" oninput="saveBtKeyword()" />
+      <button class="btn btn-sm" onclick="speakNextSchedule()">🔊 듣기</button>
     </div>
     <div class="bt-tip">💡 일정이 있으면 블루투스 기능을 사용해 보세요.</div>
   </div>
 
-  <!-- 핵심 출발 영역: 내비 선택 + 원터치 자주 가는 곳 + 빠른 출발 -->
-  <div class="card">
+  <!-- 영역 2: 내비 선택 & 빠른 출발 -->
+  <div class="section-navi">
     <div class="navi-grid">
       <button class="navi-btn naver" id="navi-naver" onclick="selectNavi('naver')">네이버 지도</button>
       <button class="navi-btn kakao" id="navi-kakao" onclick="selectNavi('kakao')">카카오내비</button>
       <button class="navi-btn tmap"  id="navi-tmap"  onclick="selectNavi('tmap')">티맵(TMAP)</button>
     </div>
-
-    <!-- 주소록 상단 고정(원터치 출발) -->
     <div id="pinnedArea"></div>
-
-    <!-- 빠른 주소 검색 · 바로 출발 -->
     <div class="row">
-      <input id="quickDestInput" class="grow" placeholder="목적지 입력 또는 말하기 (예: 서울아산병원)" />
+      <input id="quickDestInput" class="grow" placeholder="목적지 입력 또는 말하기" />
       <button class="btn" onclick="startVoice('quick')">🎙️</button>
       <button class="btn btn-primary" onclick="goQuickNavi()">🚀 출발</button>
     </div>
   </div>
 
-  <!-- 2x2 메인 메뉴 탭 -->
-  <div class="tab-grid">
-    <button class="tab-btn active" id="tabBtn-schedule" onclick="switchTab('schedule')">① 일정 · 음성</button>
-    <button class="tab-btn" id="tabBtn-address" onclick="switchTab('address')">② 주소록 · 검색</button>
-    <button class="tab-btn" id="tabBtn-snap" onclick="switchTab('snap')">③ 주차 스냅</button>
-    <button class="tab-btn" id="tabBtn-log" onclick="switchTab('log')">④ 내 차 장부</button>
+  <!-- 영역 3: 가로 1줄 통합 네모 메뉴 바 -->
+  <div class="tab-bar">
+    <button class="tab-btn t-schedule active" id="tabBtn-schedule" onclick="switchTab('schedule')">
+      <span class="ico">📅</span>일정·음성
+    </button>
+    <button class="tab-btn t-address" id="tabBtn-address" onclick="switchTab('address')">
+      <span class="ico">⭐</span>주소록
+    </button>
+    <button class="tab-btn t-snap" id="tabBtn-snap" onclick="switchTab('snap')">
+      <span class="ico">📸</span>주차스냅
+    </button>
+    <button class="tab-btn t-log" id="tabBtn-log" onclick="switchTab('log')">
+      <span class="ico">⛽</span>내차장부
+    </button>
   </div>
 
-  <!-- ① 일정 · 음성 탭 -->
+  <!-- ① 일정 · 음성 탭 (파란 테마) -->
   <div class="tab-panel active" id="panel-schedule">
-    <div class="card">
-      <div class="card-title">
-        <span>📅 약속 일정 등록 (시간순 자동 정렬)</span>
+    <div class="card theme-schedule">
+      <div class="card-head">
+        <div class="card-title">📅 약속 일정 등록</div>
+        <div class="hint" style="margin-top:3px;">시간순으로 자동 정렬되며, 가장 가까운 일정이 블루투스로 안내됩니다.</div>
+      </div>
+
+      <!-- 제목과 분리된 깔끔한 설정 줄 -->
+      <div class="control-bar">
+        <span style="font-size:13px; font-weight:700; white-space:nowrap;">음성 일정 입력 방식</span>
         <div class="seg">
-          <button id="voiceManualBtn" onclick="setVoiceAuto(false)">수동</button>
-          <button id="voiceAutoBtn" onclick="setVoiceAuto(true)">자동</button>
+          <button id="voiceManualBtn" onclick="setVoiceAuto(false)">수동(확인)</button>
+          <button id="voiceAutoBtn" onclick="setVoiceAuto(true)">자동(즉시)</button>
         </div>
       </div>
-      <div class="hint" style="margin:0 0 8px;">약속(시간+목적지)은 여기에 적으세요. 자주 가는 장소 저장은 ② 주소록을 사용하세요.</div>
+
       <div class="row" style="margin-bottom:8px;">
         <button class="btn btn-primary grow" onclick="startVoice('schedule')">🎙️ 말로 일정 입력</button>
         <label class="btn btn-sm" style="display:inline-block;">
@@ -414,18 +496,20 @@
           <input type="file" accept=".ics,text/calendar" style="display:none;" onchange="importIcs(event)" />
         </label>
       </div>
-      <div style="display:grid; gap:8px;">
+
+      <div class="stack">
         <input id="schTitle" placeholder="일정 제목 (예: 치과 진료)" />
         <input id="schTime" type="datetime-local" />
         <input id="schPlace" placeholder="목적지 주소 또는 장소명" />
-        <button class="btn btn-green" onclick="addSchedule()">➕ 일정 추가</button>
+        <button class="btn btn-green btn-full" onclick="addSchedule()">➕ 일정 추가</button>
       </div>
+
       <div id="scheduleList" style="margin-top:12px;"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span>🎤 운전 중 음성 메모</span>
+    <div class="card theme-schedule">
+      <div class="card-head row-between">
+        <div class="card-title">🎤 운전 중 음성 메모</div>
         <button class="btn btn-sm" onclick="exportMemosCsv()">CSV 저장</button>
       </div>
       <div class="row" style="margin-bottom:8px;">
@@ -437,68 +521,72 @@
     </div>
   </div>
 
-  <!-- ② 주소록 · 검색 탭 -->
+  <!-- ② 주소록 · 검색 탭 (주황 테마) -->
   <div class="tab-panel" id="panel-address">
-    <div class="card">
-      <div class="card-title">
-        <span>⭐ 자주 가는 주소록 (장소 저장 전용)</span>
+    <div class="card theme-address">
+      <div class="card-head row-between">
+        <div class="card-title">⭐ 자주 가는 주소록</div>
         <button class="btn btn-sm" onclick="exportFavsCsv()">CSV 저장</button>
       </div>
-      <div class="hint" style="margin:0 0 8px;">집·병원·정비소 등 자주 가는 곳을 저장하고, <b>📌 상단 고정</b>을 누르면 메인 화면에 원터치 버튼이 생깁니다.</div>
-      <div style="display:grid; gap:8px;">
+      <div class="hint" style="margin-bottom:8px;">저장 후 <b>📌 상단 고정</b>을 누르면 메인 화면에 원터치 출발 버튼이 생깁니다.</div>
+      <div class="stack">
         <input id="favName" placeholder="장소 별명 (예: 집, 단골 정비소)" />
         <input id="favAddr" placeholder="주소 또는 장소명" />
-        <button class="btn btn-green" onclick="addFavorite()">⭐ 주소록에 저장</button>
+        <button class="btn btn-green btn-full" onclick="addFavorite()">⭐ 주소록에 저장</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span>🔍 저장된 주소 통합 검색</span></div>
+    <div class="card theme-address">
+      <div class="card-head">
+        <div class="card-title">🔍 저장된 주소 통합 검색</div>
+      </div>
       <input id="addrSearchInput" placeholder="장소명이나 주소 일부를 입력해 검색" oninput="renderAddressTab()" />
-      <div id="favList" style="margin-top:10px;"></div>
+      <div id="favList" style="margin-top:12px;"></div>
       <div id="recentList" style="margin-top:14px;"></div>
     </div>
   </div>
 
-  <!-- ③ 주차 스냅 탭 -->
+  <!-- ③ 주차 스냅 탭 (보라 테마) -->
   <div class="tab-panel" id="panel-snap">
-    <div class="card">
-      <div class="card-title">
-        <span>📸 주차 · 외출 스냅 기록</span>
+    <div class="card theme-snap">
+      <div class="card-head row-between">
+        <div class="card-title">📸 주차 · 외출 스냅</div>
         <span class="badge" id="snapCountBadge">0 / 20장</span>
       </div>
-      <div class="hint" style="margin:0 0 8px;">사진은 용량 절약을 위해 자동 압축되며, 앱 내부에는 최근 20장까지 보관됩니다.</div>
-      <div style="display:grid; gap:8px;">
-        <input id="snapFolder" placeholder="폴더/분류명 (예: 지하주차장, 마트, 병원)" value="주차위치" />
-        <input id="snapMemo" placeholder="주차 기둥 번호나 메모 (예: 지하 2층 B-14 기둥)" />
-        <div class="row">
-          <button class="btn btn-sm" onclick="captureGps()">📍 현재 GPS 위치 넣기</button>
-          <span id="snapGpsText" class="hint" style="margin:0;"></span>
+      <div class="hint" style="margin-bottom:8px;">사진은 자동 압축되며 앱 내부에는 최근 20장까지 보관됩니다.</div>
+      <div class="stack">
+        <input id="snapFolder" placeholder="분류명 (예: 지하주차장, 마트, 병원)" value="주차위치" />
+        <input id="snapMemo" placeholder="주차 기둥 번호나 메모 (예: 지하 2층 B-14)" />
+        <div class="row-wrap">
+          <button class="btn btn-sm" onclick="captureGps()">📍 현재 GPS 넣기</button>
+          <span id="snapGpsText" class="hint"></span>
         </div>
-        <label class="btn btn-primary" style="text-align:center;">
-          📷 사진 촬영 / 앨범에서 선택
+        <label class="btn btn-primary btn-full">
+          📷 사진 촬영 / 앨범 선택
           <input type="file" id="snapPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handleSnapPhoto(event)" />
         </label>
         <img id="snapPreview" class="snap-img" style="display:none;" />
-        <button class="btn btn-green" onclick="addSnap()">💾 주차 스냅 저장</button>
+        <button class="btn btn-green btn-full" onclick="addSnap()">💾 주차 스냅 저장</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span>🗂️ 스냅 보관함</span></div>
+    <div class="card theme-snap">
+      <div class="card-head">
+        <div class="card-title">🗂️ 스냅 보관함</div>
+      </div>
       <div id="snapList"></div>
     </div>
   </div>
 
-  <!-- ④ 내 차 장부 탭 -->
+  <!-- ④ 내 차 장부 탭 (초록 테마) -->
   <div class="tab-panel" id="panel-log">
-    <div class="card">
-      <div class="card-title">
-        <span>⛽ 내 차 장부 (주유 · 정비 · 통행료)</span>
+    <div class="card theme-log">
+      <div class="card-head row-between">
+        <div class="card-title">⛽ 내 차 장부</div>
         <button class="btn btn-sm" onclick="exportLogsCsv()">CSV 저장</button>
       </div>
-      <div class="hint" style="margin:0 0 8px;">구글 드라이브 자동 저장을 켜두면 <b>구글 스프레드시트 표</b>에도 자동으로 누적됩니다.</div>
-      <div style="display:grid; gap:8px;">
+      <div class="hint" style="margin-bottom:8px;">구글 드라이브 자동 저장을 켜두면 구글 시트 표에도 누적됩니다.</div>
+      <div class="stack">
         <div class="row">
           <input id="logDate" type="date" class="grow" />
           <select id="logType" class="grow">
@@ -510,14 +598,14 @@
           </select>
         </div>
         <div class="row">
-          <input id="logOdometer" type="number" class="grow" placeholder="주행거리 (km)" />
-          <input id="logCost" type="number" class="grow" placeholder="금액 (원)" />
+          <input id="logOdometer" type="number" class="grow" placeholder="주행거리(km)" />
+          <input id="logCost" type="number" class="grow" placeholder="금액(원)" />
         </div>
         <input id="logMemo" placeholder="메모 (예: 엔진오일 교체, 경유 5만원)" />
-        <button class="btn btn-green" onclick="addLog()">➕ 장부 기록 저장</button>
+        <button class="btn btn-green btn-full" onclick="addLog()">➕ 장부 기록 저장</button>
       </div>
-      <div id="logSummary" class="sub-box" style="margin-top:12px; font-weight:700;"></div>
-      <div id="logList" style="margin-top:10px;"></div>
+      <div id="logSummary" class="control-bar" style="margin-top:12px; font-weight:800;"></div>
+      <div id="logList"></div>
     </div>
   </div>
 </div>
@@ -636,7 +724,8 @@ function speak(text) {
 }
 
 function toggleSettings() {
-  document.getElementById("settingsDrawer").classList.toggle("open");
+  const drawer = document.getElementById("settingsDrawer");
+  drawer.classList.toggle("open");
 }
 
 function switchTab(name) {
@@ -661,7 +750,7 @@ function sortSchedulesChronologically() {
 function getNextSchedule() {
   sortSchedulesChronologically();
   if (!state.schedules.length) return null;
-  const now = Date.now() - 30 * 60 * 1000; // 30분 이내 지난 일정까지는 포함
+  const now = Date.now() - 30 * 60 * 1000;
   const upcoming = state.schedules.find((s) => parseScheduleMs(s.time) >= now);
   return upcoming || state.schedules[0];
 }
@@ -749,12 +838,11 @@ function speakNextSchedule() {
   speak(msg);
 }
 
-/* ========== 외부 저장소 자동 전송 (구글 드라이브 + 내 폰 폴더) ========== */
+/* ========== 외부 저장소 자동 전송 ========== */
 async function syncToExternalStorages(opts) {
   const { category, recordFileName, recordText, photoFileName, photoBase64, logRow } = opts;
   const results = [];
 
-  // 1) 내 폰 지정 폴더 자동 저장
   if (state.settings.localFolderEnabled && window.AndroidBridge) {
     try {
       if (recordText && recordFileName && AndroidBridge.saveTextToLocalFolder) {
@@ -767,7 +855,6 @@ async function syncToExternalStorages(opts) {
     } catch (e) {}
   }
 
-  // 2) 구글 드라이브 자동 저장 (Apps Script)
   if (state.settings.gdriveEnabled && state.settings.gdriveUrl) {
     const payload = {
       category: category || "기타기록",
@@ -784,11 +871,7 @@ async function syncToExternalStorages(opts) {
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      if (res.ok) {
-        results.push("구글 드라이브 확인됨");
-      } else {
-        results.push("구글 드라이브 요청됨");
-      }
+      results.push(res.ok ? "구글 드라이브 확인됨" : "구글 드라이브 요청됨");
     } catch (e) {
       try {
         await fetch(state.settings.gdriveUrl, {
@@ -796,7 +879,7 @@ async function syncToExternalStorages(opts) {
           mode: "no-cors",
           body: JSON.stringify(payload)
         });
-        results.push("구글 드라이브 전송 요청됨(드라이브 폴더 확인)");
+        results.push("구글 드라이브 전송 요청됨");
       } catch (err) {
         results.push("구글 드라이브 전송 실패");
       }
@@ -841,7 +924,7 @@ async function restoreFromGdrive() {
     renderAll();
     showToast("✅ 구글 드라이브 최신 백업으로 복원 완료!");
   } catch (e) {
-    showToast("⚠️ 불러오기 실패: Apps Script를 새 버전(doGet 포함)으로 배포했는지 확인해 주세요.");
+    showToast("⚠️ 불러오기 실패: Apps Script 새 버전 배포 여부를 확인해 주세요.");
   }
 }
 
@@ -933,7 +1016,7 @@ window.onNativeSpeechResult = function (text, target) {
     if (state.settings.voiceAuto) {
       addSchedule();
     } else {
-      showToast("🎙️ 일정 칸에 채웠습니다. 시간·목적지를 확인 후 [일정 추가]를 누르세요.");
+      showToast("🎙️ 일정 칸에 채웠습니다. 확인 후 [일정 추가]를 누르세요.");
     }
   } else {
     const box = document.getElementById("voiceNoteInput");
@@ -1085,7 +1168,7 @@ function deleteRecent(address) {
   renderAddressTab();
 }
 
-/* ========== ③ 주차 스냅 (사진 자동 압축 + 최대 20장 관리) ========== */
+/* ========== ③ 주차 스냅 ========== */
 function captureGps() {
   if (!navigator.geolocation) return showToast("GPS를 지원하지 않는 환경입니다.");
   navigator.geolocation.getCurrentPosition(
@@ -1171,7 +1254,7 @@ function deleteSnap(id) {
   renderSnaps();
 }
 
-/* ========== ④ 내 차 장부 (구글 시트 누적 연동) ========== */
+/* ========== ④ 내 차 장부 ========== */
 function addLog() {
   const date = document.getElementById("logDate").value || todayYmd();
   const type = document.getElementById("logType").value;
@@ -1204,7 +1287,7 @@ function deleteLog(id) {
   renderLogs();
 }
 
-/* ========== 백업 / CSV 내보내기 ========== */
+/* ========== 백업 / CSV ========== */
 function downloadOrSave(filename, content, mime) {
   if (window.AndroidBridge && AndroidBridge.saveFile) {
     AndroidBridge.saveFile(filename, content, mime);
@@ -1311,13 +1394,11 @@ function renderSchedules() {
     const isNext = next && next.id === s.id;
     return `
       <div class="item">
-        <div class="item-head">
-          <div>
-            ${isNext ? `<span class="badge badge-next">다음 일정</span> ` : ""}
-            <span class="badge">${esc(formatScheduleTime(s.time))}</span>
-            <div style="font-weight:800; margin-top:4px;">${esc(s.title)}</div>
-            <div class="hint" style="margin:2px 0 0;">📍 ${esc(s.place)}</div>
-          </div>
+        <div>
+          ${isNext ? `<span class="badge badge-next">다음 일정</span> ` : ""}
+          <span class="badge">${esc(formatScheduleTime(s.time))}</span>
+          <div style="font-weight:800; margin-top:5px;">${esc(s.title)}</div>
+          <div class="hint" style="margin-top:2px;">📍 ${esc(s.place)}</div>
         </div>
         <div class="item-actions">
           <button class="btn btn-sm btn-primary" onclick="requestNavi('${esc(s.place).replace(/'/g, "\\'")}')">🚀 길찾기</button>
@@ -1337,7 +1418,7 @@ function renderMemos() {
   el.innerHTML = state.memos.map((m) => `
     <div class="item">
       <div class="row-between">
-        <span class="hint" style="margin:0;">${esc(m.createdAt)}</span>
+        <span class="hint">${esc(m.createdAt)}</span>
         <button class="btn btn-sm btn-red" onclick="deleteMemo(${m.id})">삭제</button>
       </div>
       <div style="margin-top:6px;">${esc(m.text)}</div>
@@ -1354,16 +1435,14 @@ function renderAddressTab() {
     `<div style="font-weight:800; margin-bottom:4px;">⭐ 자주 가는 주소 (${favs.length})</div>` +
     (favs.length ? favs.map((f) => `
       <div class="item">
-        <div class="row-between">
-          <div>
-            ${f.pinned ? `<span class="badge badge-pin">📌 상단 고정</span> ` : ""}
-            <strong>${esc(f.name)}</strong>
-            <div class="hint" style="margin:2px 0 0;">${esc(f.address)}</div>
-          </div>
+        <div>
+          ${f.pinned ? `<span class="badge badge-pin">📌 상단 고정</span> ` : ""}
+          <strong>${esc(f.name)}</strong>
+          <div class="hint" style="margin-top:2px;">${esc(f.address)}</div>
         </div>
         <div class="item-actions">
           <button class="btn btn-sm btn-primary" onclick="requestNavi('${esc(f.address).replace(/'/g, "\\'")}')">🚀 출발</button>
-          <button class="btn btn-sm ${f.pinned ? "btn-yellow" : ""}" onclick="togglePinFavorite(${f.id})">${f.pinned ? "고정 해제" : "📌 상단 고정"}</button>
+          <button class="btn btn-sm ${f.pinned ? "btn-amber" : ""}" onclick="togglePinFavorite(${f.id})">${f.pinned ? "고정 해제" : "📌 상단 고정"}</button>
           <button class="btn btn-sm btn-red" onclick="deleteFavorite(${f.id})">삭제</button>
         </div>
       </div>`).join("") : `<div class="hint">저장된 주소가 없습니다.</div>`);
@@ -1373,7 +1452,7 @@ function renderAddressTab() {
     (recents.length ? recents.map((r) => `
       <div class="item">
         <div><strong>${esc(r.address)}</strong></div>
-        <div class="hint" style="margin:2px 0 0;">방문 ${r.count}회 · ${esc(r.lastUsed)}</div>
+        <div class="hint" style="margin-top:2px;">방문 ${r.count}회 · ${esc(r.lastUsed)}</div>
         <div class="item-actions">
           <button class="btn btn-sm btn-primary" onclick="requestNavi('${esc(r.address).replace(/'/g, "\\'")}')">🚀 다시 출발</button>
           <button class="btn btn-sm" onclick="addFavorite('${esc(r.address).replace(/'/g, "\\'")}', '${esc(r.address).replace(/'/g, "\\'")}')">⭐ 주소록 추가</button>
@@ -1407,7 +1486,7 @@ function renderSnaps() {
 
 function renderLogs() {
   const totalCost = state.logs.reduce((sum, l) => sum + Number(l.cost || 0), 0);
-  document.getElementById("logSummary").textContent = `총 ${state.logs.length}건 · 누적 지출 ${totalCost.toLocaleString()}원`;
+  document.getElementById("logSummary").innerHTML = `<span>총 ${state.logs.length}건</span><span>누적 ${totalCost.toLocaleString()}원</span>`;
   const el = document.getElementById("logList");
   if (!state.logs.length) {
     el.innerHTML = `<div class="hint">기록된 장부 내역이 없습니다.</div>`;
