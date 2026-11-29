@@ -43,8 +43,7 @@ import java.util.Locale
 class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     companion object {
-        // 기존에 GitHub Pages 주소를 쓰고 계셨다면 해당 주소로 바꿔 주세요.
-        private const val WEB_URL = "file:///android_asset/index.html"
+        private const val WEB_URL = "https://kimgood11-cloud.github.io/my-drive-ai-apk/app/src/main/assets/index.html"
         private const val PREFS_NAME = "my_drive_ai_prefs"
         private const val KEY_LOCAL_FOLDER_URI = "local_folder_uri"
         private const val KEY_LOCAL_FOLDER_NAME = "local_folder_name"
@@ -239,7 +238,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
         }
 
-        webView.loadUrl(WEB_URL)
+        webView.loadUrl("$WEB_URL?v=${System.currentTimeMillis()}")
     }
 
     override fun onInit(status: Int) {
