@@ -942,7 +942,7 @@ function switchTab(name) {
   });
 }
 
-/* ========== 한국어 음성 일정 자동 분리 (날짜·시간 + 제목 + 순수 목적지) ========== */
+/* ========== 한국어 음성 일정 자동 분리 ========== */
 function parseKoreanScheduleVoice(rawText) {
   let text = String(rawText || "").trim();
   const now = new Date();
@@ -1025,7 +1025,7 @@ function parseKoreanScheduleVoice(rawText) {
   return { title, timeIso, place };
 }
 
-/* ========== 무료 좌표 변환 (OpenStreetMap Nominatim) ========== */
+/* ========== 무료 좌표 변환 ========== */
 async function geocodePlaces(query) {
   const q = String(query || "").trim();
   if (!q) return [];
@@ -1050,7 +1050,7 @@ async function geocodePlaces(query) {
   }
 }
 
-/* ========== 일정 시간순 정렬 ========== */
+/* ========== 일정 시간순 정렬 & 날짜 포맷 ========== */
 function parseScheduleMs(timeStr) {
   if (!timeStr) return Number.MAX_SAFE_INTEGER;
   const ms = Date.parse(timeStr);
@@ -1073,7 +1073,21 @@ function formatScheduleTime(timeStr) {
   if (!timeStr) return "시간 미지정";
   const d = new Date(timeStr);
   if (isNaN(d.getTime())) return timeStr;
-  return `${d.getMonth()+1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  return `${d.getMonth()+1}월 ${d.getDate()}일 ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function formatScheduleTimeForSpeech(timeStr) {
+  if (!timeStr) return "시간 미지정";
+  const d = new Date(timeStr);
+  if (isNaN(d.getTime())) return timeStr;
+  const month = d.getMonth() + 1;
+  const day = d.getDate();
+  const h24 = d.getHours();
+  const min = d.getMinutes();
+  const meridiem = h24 < 12 ? "오전" : "오후";
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  const minText = min > 0 ? ` ${min}분` : "";
+  return `${month}월 ${day}일 ${meridiem} ${h12}시${minText}`;
 }
 
 /* ========== 네이티브 브리지 동기화 ========== */
@@ -1146,7 +1160,7 @@ function speakNextSchedule() {
     speak(msg);
     return;
   }
-  const msg = `총 ${state.schedules.length}건의 일정이 있습니다. 가장 가까운 일정은 ${formatScheduleTime(next.time)}, ${next.title}, 목적지는 ${next.place || "미지정"} 입니다.`;
+  const msg = `총 ${state.schedules.length}건의 일정이 있습니다. 가장 가까운 일정은 ${formatScheduleTimeForSpeech(next.time)}, ${next.title}, 목적지는 ${next.place || "미지정"} 입니다.`;
   showToast(msg);
   speak(msg);
 }
@@ -1504,7 +1518,7 @@ async function saveScheduleForm() {
     syncToExternalStorages({
       category: "일정",
       recordFileName: `일정_${nowStamp()}.txt`,
-      recordText: `[일정]\n제목: ${savedItem.title}\n시간: ${formatScheduleTime(savedItem.time)}\n목적지: ${savedItem.place}\n등록일시: ${savedItem.createdAt}`
+      recordText: `[일정]\n제목: ${savedItem.title}\n시간: ${formatScheduleTimeForSpeech(savedItem.time)}\n목적지: ${savedItem.place}\n등록일시: ${savedItem.createdAt}`
     });
   }
 }
