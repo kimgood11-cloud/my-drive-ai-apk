@@ -6,21 +6,28 @@
   <title>마이 드라이브 AI</title>
   <style>
     :root {
-      --bg: #e6f0ea;
+      --bg-top: #e4efe8;
+      --bg-mid: #f0ecea;
+      --bg-bot: #f6e7e5;
       --surface: #ffffff;
-      --surface-soft: #f2f7f4;
+      --surface-soft: #f5f7f5;
       --line: rgba(20, 83, 45, 0.1);
-      --text: #15241c;
-      --text-sub: #475e52;
-      --text-muted: #768e82;
+      --text: #18231d;
+      --text-sub: #4b5d54;
+      --text-muted: #788a81;
       --primary: #1f8a5b;
       --primary-hover: #176d47;
       --primary-tint: #e3f4eb;
+      --coral: #d94e41;
+      --coral-dark: #b8362b;
+      --coral-shadow: #8c231a;
+      --coral-tint: #fdece9;
+      --coral-border: #efc2bb;
       --accent-blue: #2563eb;
       --accent-blue-tint: #eaf2ff;
       --danger: #dc2626;
       --danger-tint: #feecec;
-      --shadow: 0 2px 12px rgba(20, 65, 42, 0.06);
+      --shadow: 0 2px 12px rgba(42, 30, 28, 0.06);
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 9px;
@@ -31,7 +38,9 @@
     body {
       margin: 0;
       padding: 12px 14px 96px;
-      background: var(--bg);
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 56%, var(--bg-bot) 100%);
+      background-attachment: fixed;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       font-size: 14px;
@@ -54,7 +63,7 @@
     .brand {
       font-size: 18px;
       font-weight: 800;
-      color: #0f3d27;
+      color: #123b28;
       letter-spacing: -0.03em;
       white-space: nowrap;
       display: flex;
@@ -66,8 +75,8 @@
       width: 24px;
       height: 24px;
       border-radius: 8px;
-      background: linear-gradient(145deg, #2cb578 0%, #166e46 100%);
-      box-shadow: 0 2px 6px rgba(15, 61, 39, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      background: linear-gradient(145deg, #2cb578 0%, #d94e41 100%);
+      box-shadow: 0 2px 6px rgba(130, 48, 38, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.4);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -78,7 +87,7 @@
     /* 공통 버튼 */
     .btn {
       border: 0;
-      background: #dce9e1;
+      background: #e1eae4;
       color: #214031;
       border-radius: var(--radius-md);
       padding: 9px 13px;
@@ -103,12 +112,27 @@
       transform: translateY(2px);
       box-shadow: 0 1px 0 #115738, 0 2px 4px rgba(20, 90, 58, 0.2);
     }
+    .btn-coral {
+      background: linear-gradient(180deg, #e55c4e 0%, #c63d31 100%);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--coral-shadow), 0 5px 12px rgba(198, 61, 49, 0.24);
+    }
+    .btn-coral:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--coral-shadow), 0 2px 4px rgba(198, 61, 49, 0.2);
+    }
+    .btn-coral-soft {
+      background: var(--coral-tint);
+      color: #b5352a;
+      border: 1px solid #f5cdc6;
+    }
     .btn-soft { background: var(--primary-tint); color: var(--primary); }
     .btn-blue-soft { background: var(--accent-blue-tint); color: var(--accent-blue); }
     .btn-danger-soft { background: var(--danger-tint); color: var(--danger); }
     .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: var(--radius-sm); box-shadow: none; }
     .btn-xs { padding: 5px 8px; font-size: 11.5px; border-radius: 8px; box-shadow: none; }
     .btn-sm.btn-primary { box-shadow: 0 2px 6px rgba(20, 90, 58, 0.2); }
+    .btn-sm.btn-coral { box-shadow: 0 2px 6px rgba(198, 61, 49, 0.22); }
     .btn-full { width: 100%; text-align: center; padding: 11px 14px; font-size: 14px; }
 
     /* 마이크 아이콘 버튼 */
@@ -141,14 +165,14 @@
     /* 토스트 */
     .toast {
       display: none;
-      background: #143626;
+      background: #2b1d1c;
       color: #ffffff;
       padding: 11px 14px;
       border-radius: 12px;
       margin-bottom: 10px;
       font-size: 13px;
       font-weight: 500;
-      box-shadow: 0 6px 20px rgba(15, 42, 28, 0.2);
+      box-shadow: 0 6px 20px rgba(43, 29, 28, 0.22);
     }
     .toast.show { display: block; }
 
@@ -158,8 +182,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid #c3dfd0;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid #c9dfd2;
       border-radius: 14px;
       padding: 8px 10px 8px 12px;
       margin-bottom: 10px;
@@ -197,7 +221,7 @@
       width: 100%;
       background: var(--surface-soft);
       color: var(--text);
-      border: 1.5px solid #dce8e1;
+      border: 1.5px solid #dce6e0;
       border-radius: var(--radius-md);
       padding: 10px 12px;
       font-size: 14px;
@@ -208,7 +232,7 @@
     input:focus, select:focus, textarea:focus {
       outline: none;
       background: #ffffff;
-      border-color: var(--primary);
+      border-color: var(--coral);
     }
     textarea { min-height: 76px; resize: vertical; }
 
@@ -224,7 +248,7 @@
     /* 캡슐 스위치 */
     .seg {
       display: inline-flex;
-      background: #dce9e1;
+      background: #e1eae4;
       padding: 3px;
       border-radius: 10px;
       flex-shrink: 0;
@@ -247,14 +271,14 @@
     }
     .seg button.off {
       background: #ffffff;
-      color: var(--text);
-      box-shadow: 0 1px 4px rgba(15, 42, 28, 0.08);
+      color: var(--coral-dark);
+      box-shadow: 0 1px 4px rgba(43, 29, 28, 0.08);
     }
 
     /* 공통 카드 */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(130, 88, 82, 0.12);
       border-radius: var(--radius-lg);
       padding: 15px;
       margin-bottom: 12px;
@@ -282,8 +306,8 @@
     /* 접고 펼치는 입력 폼 박스 */
     .form-drawer {
       display: none;
-      background: #f7fbf8;
-      border: 1px solid #cce3d5;
+      background: #fbf8f7;
+      border: 1px solid #ebd2ce;
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 12px;
@@ -304,7 +328,7 @@
     .navi-btn {
       padding: 10px 4px;
       border-radius: 11px;
-      border: 1px solid #dce8e1;
+      border: 1px solid #dce6e0;
       background: var(--surface-soft);
       color: var(--text-sub);
       font-weight: 600;
@@ -336,7 +360,7 @@
       box-shadow: 0 3px 0 #172554, 0 5px 12px rgba(37, 99, 235, 0.25);
     }
 
-    /* 상단 대표 주소: 최대 5개 · 한 줄 작은 알약(Pill) 고정 */
+    /* 상단 대표 주소: 최대 5개 · 한 줄 작은 알약(Pill) · 소프트 로즈 톤 */
     .pinned-strip {
       display: flex;
       align-items: center;
@@ -352,9 +376,9 @@
     .pinned-pill {
       flex: 0 0 auto;
       max-width: 84px;
-      background: linear-gradient(180deg, #f3fbf6 0%, #ddf2e6 100%);
-      border: 1px solid #b5dfc7;
-      color: #125638;
+      background: linear-gradient(180deg, #fff5f3 0%, #fbe2dd 100%);
+      border: 1px solid var(--coral-border);
+      color: #9e2d22;
       border-radius: 999px;
       padding: 4px 10px;
       font-size: 11.5px;
@@ -366,7 +390,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       cursor: pointer;
-      box-shadow: 0 1.5px 0 #b8d8c5, inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      box-shadow: 0 1.5px 0 #e3b8b0, inset 0 1px 0 rgba(255, 255, 255, 0.9);
       transition: transform 0.1s ease;
     }
     .pinned-pill:active {
@@ -382,16 +406,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface-soft);
-      border: 1px solid #d5e6dc;
-      color: var(--text-sub);
+      background: #f8f5f4;
+      border: 1px solid #e6d5d2;
+      color: #4f413f;
       border-radius: 10px;
       padding: 7px 11px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
     }
-    .fav-collapse-btn:active { background: var(--primary-tint); }
+    .fav-collapse-btn:active { background: var(--coral-tint); }
     .fav-dropdown-list {
       margin-top: 6px;
       display: flex;
@@ -403,8 +427,8 @@
     .fav-dropdown-item {
       width: 100%;
       text-align: left;
-      background: #f8fbf9;
-      border: 1px solid #dce9e1;
+      background: #fdfbfa;
+      border: 1px solid #eadad7;
       border-radius: 10px;
       padding: 8px 10px;
       cursor: pointer;
@@ -413,7 +437,7 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .fav-dropdown-item:active { background: var(--primary-tint); border-color: var(--primary); }
+    .fav-dropdown-item:active { background: var(--coral-tint); border-color: var(--coral); }
     .fav-dropdown-name {
       font-size: 13px;
       font-weight: 700;
@@ -444,7 +468,7 @@
       margin: 0;
       font-size: 16px;
       font-weight: 700;
-      color: #123826;
+      color: #2b2423;
     }
 
     /* 탭 패널 */
@@ -454,14 +478,14 @@
     /* 리스트 아이템 */
     .item {
       background: var(--surface-soft);
-      border: 1px solid #e2ece6;
+      border: 1px solid #e4eae6;
       border-radius: 13px;
       padding: 12px;
       margin-top: 8px;
     }
     .item-next {
-      background: #eef8f2;
-      border: 1.5px solid #9fd5b8;
+      background: linear-gradient(145deg, #f3faf6 0%, #fff4f2 100%);
+      border: 1.5px solid #e7b8b0;
     }
     .item-title {
       font-size: 14.5px;
@@ -478,8 +502,8 @@
       color: #146340;
       white-space: nowrap;
     }
-    .badge-next { background: #1f8a5b; color: #ffffff; }
-    .badge-pin { background: #fef3c7; color: #b45309; }
+    .badge-next { background: var(--coral); color: #ffffff; }
+    .badge-pin { background: #fde6e2; color: #b5352a; }
     .badge-gps { background: #e0f2fe; color: #0369a1; }
     .item-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; align-items: center; }
 
@@ -500,8 +524,8 @@
       z-index: 900;
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(10px);
-      border-top: 1px solid rgba(20, 83, 45, 0.12);
-      box-shadow: 0 -4px 16px rgba(15, 42, 28, 0.08);
+      border-top: 1px solid rgba(180, 75, 65, 0.14);
+      box-shadow: 0 -4px 16px rgba(42, 28, 26, 0.08);
       padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
     }
     .bottom-nav-inner {
@@ -514,7 +538,7 @@
     .nav-item {
       border: 0;
       background: transparent;
-      color: #6b8075;
+      color: #6b7d74;
       padding: 7px 2px 6px;
       border-radius: 12px;
       display: flex;
@@ -538,8 +562,8 @@
       stroke-linejoin: round;
     }
     .nav-item.active {
-      background: var(--primary-tint);
-      color: var(--primary);
+      background: linear-gradient(135deg, var(--primary-tint) 0%, var(--coral-tint) 100%);
+      color: var(--coral-dark);
       font-weight: 700;
     }
 
@@ -554,7 +578,7 @@
       margin-top: 6px;
       cursor: pointer;
     }
-    .cand-btn:active { background: var(--primary-tint); border-color: var(--primary); }
+    .cand-btn:active { background: var(--coral-tint); border-color: var(--coral); }
     .cand-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
     .cand-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
 
@@ -562,7 +586,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 36, 26, 0.45);
+      background: rgba(28, 22, 22, 0.45);
       backdrop-filter: blur(2px);
       z-index: 999;
       align-items: center;
@@ -578,7 +602,7 @@
       background: #ffffff;
       border-radius: 18px;
       padding: 20px;
-      box-shadow: 0 12px 32px rgba(15, 42, 28, 0.2);
+      box-shadow: 0 12px 32px rgba(28, 22, 22, 0.22);
     }
   </style>
 </head>
@@ -630,7 +654,7 @@
       </span>
       마이 드라이브 AI
     </div>
-    <button class="btn btn-soft btn-sm" id="toggleSettingsBtn" onclick="toggleSettings()">설정 · 백업</button>
+    <button class="btn btn-coral-soft btn-sm" id="toggleSettingsBtn" onclick="toggleSettings()">설정 · 백업</button>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -684,7 +708,7 @@
         <input id="gdriveUrlInput" placeholder="Apps Script 웹 앱 URL 붙여넣기" onchange="saveGdriveUrl()" />
         <div class="row-wrap">
           <button class="btn btn-sm btn-soft" onclick="testGdrive()">전송 테스트</button>
-          <button class="btn btn-sm btn-primary" onclick="restoreFromGdrive()">드라이브 최신 백업 복원</button>
+          <button class="btn btn-sm btn-coral" onclick="restoreFromGdrive()">드라이브 최신 백업 복원</button>
         </div>
         <div class="hint">내 차 장부는 시트 표로 누적되고, 기록·사진은 월별 폴더에 자동 정리됩니다.</div>
       </div>
@@ -711,7 +735,7 @@
       <div class="stack">
         <div class="row-wrap">
           <button class="btn btn-sm btn-primary" onclick="exportBackupJson()">전체 백업 (.json)</button>
-          <label class="btn btn-sm" style="display:inline-flex;">
+          <label class="btn btn-sm btn-coral-soft" style="display:inline-flex;">
             백업 복원
             <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)" />
           </label>
@@ -728,7 +752,7 @@
       </div>
     </div>
 
-    <button class="btn btn-primary btn-full" onclick="toggleSettings()">메인 화면으로 돌아가기</button>
+    <button class="btn btn-coral btn-full" onclick="toggleSettings()">메인 화면으로 돌아가기</button>
   </div>
 
   <!-- 메인 화면 -->
@@ -755,7 +779,7 @@
         <button class="btn-mic" onclick="startVoice('quick')" aria-label="목적지 음성 입력">
           <svg class="ico"><use href="#ico-mic"></use></svg>
         </button>
-        <button class="btn btn-primary" onclick="goQuickNavi()" style="padding:10px 16px;">출발</button>
+        <button class="btn btn-coral" onclick="goQuickNavi()" style="padding:10px 16px;">출발</button>
       </div>
     </div>
 
@@ -903,7 +927,7 @@
             </div>
 
             <div class="row">
-              <button type="button" class="btn btn-soft grow" onclick="openSnapCamera()">
+              <button type="button" class="btn btn-coral-soft grow" onclick="openSnapCamera()">
                 <svg class="ico" style="width:16px;height:16px;"><use href="#ico-cam"></use></svg>카메라 촬영
               </button>
               <label class="btn grow" style="display:inline-flex;">
@@ -997,7 +1021,7 @@
     <div id="confirmCandidates" style="margin-bottom:14px;"></div>
     <div class="row" style="justify-content:flex-end;">
       <button class="btn" onclick="closeConfirmModal()">취소</button>
-      <button class="btn btn-primary" id="confirmGoBtn">길안내 시작</button>
+      <button class="btn btn-coral" id="confirmGoBtn">길안내 시작</button>
     </div>
   </div>
 </div>
@@ -1147,13 +1171,13 @@ function toggleSettings() {
     mainView.classList.add("hidden");
     bottomNav.classList.add("hidden");
     topBtn.textContent = "메인으로";
-    topBtn.className = "btn btn-primary btn-sm";
+    topBtn.className = "btn btn-coral btn-sm";
   } else {
     settingsView.classList.remove("open");
     mainView.classList.remove("hidden");
     bottomNav.classList.remove("hidden");
     topBtn.textContent = "설정 · 백업";
-    topBtn.className = "btn btn-soft btn-sm";
+    topBtn.className = "btn btn-coral-soft btn-sm";
   }
   window.scrollTo(0, 0);
 }
@@ -2107,7 +2131,18 @@ function downloadOrSave(filename, content, mime) {
 }
 
 function exportBackupJson() {
-  downloadOrSave(`my_drive_backup_${nowStamp()}.json`, JSON.stringify(state, null, 2), "application/json");
+  const filename = `my_drive_backup_${nowStamp()}.json`;
+  const content = JSON.stringify(state, null, 2);
+  if (state.settings.localFolderEnabled && window.AndroidBridge && AndroidBridge.saveTextToLocalFolder) {
+    try {
+      const ok = AndroidBridge.saveTextToLocalFolder(filename, content, "application/json");
+      if (ok) {
+        showToast(`지정 폴더(${state.settings.localFolderName || "내 폰 폴더"})에 백업 저장 완료: ${filename}`);
+        return;
+      }
+    } catch (e) {}
+  }
+  downloadOrSave(filename, content, "application/json");
 }
 
 function importBackupJson(ev) {
@@ -2219,7 +2254,7 @@ function renderPinnedButtons() {
                   <div class="fav-dropdown-name">${esc(f.name)}</div>
                   <div class="fav-dropdown-addr">${esc(f.address)}</div>
                 </div>
-                <span class="badge">출발</span>
+                <span class="badge badge-next">출발</span>
               </button>
             `).join("")}
           </div>
@@ -2253,7 +2288,7 @@ function renderSchedules() {
         </div>
         <div class="hint" style="margin-top:3px;">목적지: ${esc(s.place)}</div>
         <div class="item-actions">
-          <button class="btn btn-sm btn-primary" onclick="requestNavi('${escJs(s.place)}', ${s.lat ?? "null"}, ${s.lng ?? "null"})">길찾기</button>
+          <button class="btn btn-sm btn-coral" onclick="requestNavi('${escJs(s.place)}', ${s.lat ?? "null"}, ${s.lng ?? "null"})">길찾기</button>
           <button class="btn btn-sm" onclick="addFavorite('${escJs(s.title)}', '${escJs(s.place)}', ${s.lat ?? "null"}, ${s.lng ?? "null"})">주소록 저장</button>
           <button class="btn btn-sm btn-danger-soft" onclick="deleteSchedule(${s.id})">삭제</button>
         </div>
@@ -2298,8 +2333,8 @@ function renderAddressTab() {
           <div class="hint" style="margin-top:2px;">${esc(f.address)}</div>
         </div>
         <div class="item-actions">
-          <button class="btn btn-sm btn-primary" onclick="requestNavi('${escJs(f.address)}', ${f.lat ?? "null"}, ${f.lng ?? "null"})">출발</button>
-          <button class="btn btn-xs ${f.pinned ? "btn-soft" : ""}" onclick="togglePinFavorite(${f.id})">${f.pinned ? "고정 해제" : "상단 고정"}</button>
+          <button class="btn btn-sm btn-coral" onclick="requestNavi('${escJs(f.address)}', ${f.lat ?? "null"}, ${f.lng ?? "null"})">출발</button>
+          <button class="btn btn-xs ${f.pinned ? "btn-coral-soft" : ""}" onclick="togglePinFavorite(${f.id})">${f.pinned ? "고정 해제" : "상단 고정"}</button>
           <button class="btn btn-sm btn-danger-soft" onclick="deleteFavorite(${f.id})">삭제</button>
         </div>
       </div>`).join("") : `<div class="hint" style="padding:8px 2px;">저장된 주소가 없습니다.</div>`) : ""}`;
@@ -2314,7 +2349,7 @@ function renderAddressTab() {
         </div>
         <div class="hint" style="margin-top:2px;">방문 ${r.count}회 · ${esc(r.lastUsed)}</div>
         <div class="item-actions">
-          <button class="btn btn-sm btn-primary" onclick="requestNavi('${escJs(r.address)}', ${r.lat ?? "null"}, ${r.lng ?? "null"})">다시 출발</button>
+          <button class="btn btn-sm btn-coral" onclick="requestNavi('${escJs(r.address)}', ${r.lat ?? "null"}, ${r.lng ?? "null"})">다시 출발</button>
           <button class="btn btn-sm" onclick="addFavorite('${escJs(r.address)}', '${escJs(r.address)}', ${r.lat ?? "null"}, ${r.lng ?? "null"})">주소록 추가</button>
           <button class="btn btn-sm btn-danger-soft" onclick="deleteRecent('${escJs(r.address)}')">삭제</button>
         </div>
@@ -2346,7 +2381,7 @@ function renderSnaps() {
 
 function renderLogs() {
   const totalCost = state.logs.reduce((sum, l) => sum + Number(l.cost || 0), 0);
-  document.getElementById("logSummary").innerHTML = `<span>총 ${state.logs.length}건</span><span style="color:var(--primary);">누적 ${totalCost.toLocaleString()}원</span>`;
+  document.getElementById("logSummary").innerHTML = `<span>총 ${state.logs.length}건</span><span style="color:var(--coral-dark);">누적 ${totalCost.toLocaleString()}원</span>`;
   const el = document.getElementById("logList");
   if (!state.logs.length) {
     el.innerHTML = `<div class="hint" style="padding:4px 2px;">기록된 장부 내역이 없습니다.</div>`;
