@@ -336,7 +336,7 @@
       box-shadow: 0 3px 0 #172554, 0 5px 12px rgba(37, 99, 235, 0.25);
     }
 
-    /* 상단 고정: 최대 5개 · 한 줄 작은 알약(Pill) 크기 고정 */
+    /* 상단 대표 주소: 최대 5개 · 한 줄 작은 알약(Pill) 고정 */
     .pinned-strip {
       display: flex;
       align-items: center;
@@ -345,7 +345,7 @@
       overflow-x: auto;
       scrollbar-width: none;
       -ms-overflow-style: none;
-      margin-bottom: 9px;
+      margin-bottom: 8px;
       padding: 2px 1px;
     }
     .pinned-strip::-webkit-scrollbar { display: none; }
@@ -371,6 +371,63 @@
     }
     .pinned-pill:active {
       transform: translateY(1px);
+    }
+
+    /* 압축 펼침 버튼 (나머지 자주 가는 주소) */
+    .fav-collapse-wrap {
+      margin-bottom: 9px;
+    }
+    .fav-collapse-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      border: 1px solid #d5e6dc;
+      color: var(--text-sub);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fav-collapse-btn:active { background: var(--primary-tint); }
+    .fav-dropdown-list {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .fav-dropdown-item {
+      width: 100%;
+      text-align: left;
+      background: #f8fbf9;
+      border: 1px solid #dce9e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fav-dropdown-item:active { background: var(--primary-tint); border-color: var(--primary); }
+    .fav-dropdown-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fav-dropdown-addr {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* 설정·백업 단독 화면 */
@@ -955,6 +1012,8 @@ let pendingFavLat = null;
 let pendingFavLng = null;
 let editingScheduleId = null;
 let isSettingsOpen = false;
+let isMainFavExpanded = false;
+let isTabFavExpanded = false;
 
 const defaultState = {
   schedules: [],
@@ -1061,6 +1120,18 @@ function toggleForm(name, forceOpen) {
   } else {
     el.classList.toggle("open");
   }
+}
+
+function toggleMainFavExpand() {
+  vibrate(15);
+  isMainFavExpanded = !isMainFavExpanded;
+  renderPinnedButtons();
+}
+
+function toggleTabFavExpand() {
+  vibrate(15);
+  isTabFavExpanded = !isTabFavExpanded;
+  renderAddressTab();
 }
 
 function toggleSettings() {
@@ -1860,7 +1931,7 @@ function togglePinFavorite(id) {
   if (!target.pinned) {
     const pinnedCount = state.favorites.filter((f) => f.pinned).length;
     if (pinnedCount >= MAX_PINNED) {
-      return showToast(`상단 원터치 버튼은 최대 ${MAX_PINNED}개까지 고정할 수 있습니다.`);
+      return showToast(`상단 대표 주소는 최대 ${MAX_PINNED}개까지 고정할 수 있습니다.`);
     }
   }
   target.pinned = !target.pinned;
@@ -2120,14 +2191,43 @@ function renderNaviButtons() {
 
 function renderPinnedButtons() {
   const pinned = state.favorites.filter((f) => f.pinned).slice(0, MAX_PINNED);
+  const others = state.favorites.filter((f) => !f.pinned);
   const el = document.getElementById("pinnedArea");
-  if (!pinned.length) {
-    el.innerHTML = "";
-    return;
+
+  let html = "";
+
+  // 1) 상단 대표 주소: 항상 작은 알약 버튼으로 고정 노출
+  if (pinned.length) {
+    html += `<div class="pinned-strip">${pinned.map((f) =>
+      `<button class="pinned-pill" title="${esc(f.name)}" onclick="requestNavi('${escJs(f.address)}', ${f.lat ?? "null"}, ${f.lng ?? "null"})">${esc(f.name)}</button>`
+    ).join("")}</div>`;
   }
-  el.innerHTML = `<div class="pinned-strip">${pinned.map((f) =>
-    `<button class="pinned-pill" title="${esc(f.name)}" onclick="requestNavi('${escJs(f.address)}', ${f.lat ?? "null"}, ${f.lng ?? "null"})">${esc(f.name)}</button>`
-  ).join("")}</div>`;
+
+  // 2) 나머지 자주 가는 주소: 1개 압축 버튼 -> 누르면 쭉 펼쳐짐
+  if (others.length) {
+    html += `
+      <div class="fav-collapse-wrap">
+        <button class="fav-collapse-btn" onclick="toggleMainFavExpand()">
+          <span>자주 가는 주소 (${others.length})</span>
+          <span>${isMainFavExpanded ? "▲" : "▼"}</span>
+        </button>
+        ${isMainFavExpanded ? `
+          <div class="fav-dropdown-list">
+            ${others.map((f) => `
+              <button class="fav-dropdown-item" onclick="requestNavi('${escJs(f.address)}', ${f.lat ?? "null"}, ${f.lng ?? "null"})">
+                <div class="grow" style="min-width:0;">
+                  <div class="fav-dropdown-name">${esc(f.name)}</div>
+                  <div class="fav-dropdown-addr">${esc(f.address)}</div>
+                </div>
+                <span class="badge">출발</span>
+              </button>
+            `).join("")}
+          </div>
+        ` : ""}
+      </div>`;
+  }
+
+  el.innerHTML = html;
 }
 
 function renderSchedules() {
@@ -2182,10 +2282,14 @@ function renderAddressTab() {
   const q = (document.getElementById("addrSearchInput").value || "").trim().toLowerCase();
   const favs = state.favorites.filter((f) => !q || f.name.toLowerCase().includes(q) || f.address.toLowerCase().includes(q));
   const recents = state.recentPlaces.filter((r) => !q || r.address.toLowerCase().includes(q));
+  const showFavItems = isTabFavExpanded || q.length > 0;
 
-  document.getElementById("favList").innerHTML =
-    `<div style="font-size:12.5px; font-weight:700; color:var(--text-sub); margin-bottom:4px;">자주 가는 주소 (${favs.length})</div>` +
-    (favs.length ? favs.map((f) => `
+  document.getElementById("favList").innerHTML = `
+    <button class="fav-collapse-btn" onclick="toggleTabFavExpand()">
+      <span>자주 가는 주소 (${favs.length})</span>
+      <span>${showFavItems ? "▲" : "▼"}</span>
+    </button>
+    ${showFavItems ? (favs.length ? favs.map((f) => `
       <div class="item">
         <div>
           ${f.pinned ? `<span class="badge badge-pin">상단 고정</span> ` : ""}
@@ -2198,7 +2302,7 @@ function renderAddressTab() {
           <button class="btn btn-xs ${f.pinned ? "btn-soft" : ""}" onclick="togglePinFavorite(${f.id})">${f.pinned ? "고정 해제" : "상단 고정"}</button>
           <button class="btn btn-sm btn-danger-soft" onclick="deleteFavorite(${f.id})">삭제</button>
         </div>
-      </div>`).join("") : `<div class="hint">저장된 주소가 없습니다.</div>`);
+      </div>`).join("") : `<div class="hint" style="padding:8px 2px;">저장된 주소가 없습니다.</div>`) : ""}`;
 
   document.getElementById("recentList").innerHTML =
     `<div style="font-size:12.5px; font-weight:700; color:var(--text-sub); margin-bottom:4px;">최근 출발 기록 (${recents.length})</div>` +
