@@ -43,30 +43,38 @@
     .wrap { max-width: 640px; margin: 0 auto; }
     .hidden { display: none !important; }
 
-    /* 상단 1줄 헤더 */
+    /* 상단 1줄 헤더 + 입체 제목 */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 4px 2px 14px;
+      padding: 6px 2px 15px;
     }
     .brand {
-      font-size: 17px;
-      font-weight: 700;
-      color: #123826;
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f3d27;
       letter-spacing: -0.03em;
       white-space: nowrap;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
+      text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9),
+        0 2px 0 #bdd7c7,
+        0 4px 8px rgba(15, 61, 39, 0.22);
     }
     .brand-dot {
-      width: 10px;
-      height: 10px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
-      background: var(--primary);
+      background: radial-gradient(circle at 35% 30%, #6ee7b7 0%, #1f8a5b 55%, #0f4c30 100%);
+      box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.7),
+        0 2px 5px rgba(15, 61, 39, 0.35);
       display: inline-block;
+      flex-shrink: 0;
     }
 
     /* 공통 버튼 */
@@ -93,7 +101,7 @@
     .btn-soft { background: var(--primary-tint); color: var(--primary); }
     .btn-blue-soft { background: var(--accent-blue-tint); color: var(--accent-blue); }
     .btn-danger-soft { background: var(--danger-tint); color: var(--danger); }
-    .btn-sm { padding: 7px 10px; font-size: 12.5px; border-radius: var(--radius-sm); }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: var(--radius-sm); }
     .btn-full { width: 100%; text-align: center; padding: 11px 14px; font-size: 14px; }
 
     /* 마이크 아이콘 버튼 */
@@ -250,28 +258,72 @@
       color: #123826;
     }
 
-    /* 내비 선택 */
+    /* 내비 선택: 입체 3D 버튼 */
     .navi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 14px;
     }
     .navi-btn {
-      padding: 10px 4px;
-      border-radius: 11px;
-      border: 1.5px solid #dce8e1;
-      background: var(--surface-soft);
+      padding: 11px 4px;
+      border-radius: 12px;
+      border: 1px solid #d4e3da;
+      background: linear-gradient(180deg, #ffffff 0%, #edf4f0 100%);
       color: var(--text-sub);
-      font-weight: 600;
+      font-weight: 700;
       font-size: 13px;
       white-space: nowrap;
       cursor: pointer;
-      transition: all 0.15s ease;
+      box-shadow:
+        0 4px 0 #c2d6ca,
+        0 6px 10px rgba(20, 65, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
     }
-    .navi-btn.active.naver { background: #e3f7ec; border-color: #16a34a; color: #15803d; font-weight: 700; }
-    .navi-btn.active.kakao { background: #fef9db; border-color: #eab308; color: #9a6700; font-weight: 700; }
-    .navi-btn.active.tmap  { background: var(--accent-blue-tint); border-color: var(--accent-blue); color: var(--accent-blue); font-weight: 700; }
+    .navi-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #c2d6ca,
+        0 2px 4px rgba(20, 65, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+    .navi-btn.active.naver {
+      background: linear-gradient(180deg, #27c765 0%, #169c4b 100%);
+      border-color: #15803d;
+      color: #ffffff;
+      box-shadow:
+        0 4px 0 #116632,
+        0 6px 14px rgba(22, 163, 74, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .navi-btn.active.naver:active {
+      box-shadow: 0 1px 0 #116632, 0 2px 5px rgba(22, 163, 74, 0.25);
+    }
+    .navi-btn.active.kakao {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      border-color: #ca8a04;
+      color: #3f2800;
+      box-shadow:
+        0 4px 0 #a16207,
+        0 6px 14px rgba(202, 138, 4, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+    .navi-btn.active.kakao:active {
+      box-shadow: 0 1px 0 #a16207, 0 2px 5px rgba(202, 138, 4, 0.25);
+    }
+    .navi-btn.active.tmap {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      border-color: #1e40af;
+      color: #ffffff;
+      box-shadow:
+        0 4px 0 #172554,
+        0 6px 14px rgba(37, 99, 235, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .navi-btn.active.tmap:active {
+      box-shadow: 0 1px 0 #172554, 0 2px 5px rgba(37, 99, 235, 0.25);
+    }
 
     /* 원터치 자주 가는 곳 */
     .pinned-grid {
@@ -294,34 +346,50 @@
       cursor: pointer;
     }
 
-    /* 가로 1줄 통합 탭 바 */
+    /* 4개 카테고리: 입체 3D 버튼 그룹 */
     .tab-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      background: #d2e4da;
-      padding: 4px;
-      border-radius: 14px;
-      margin: 14px 0 12px;
+      gap: 7px;
+      margin: 14px 0 16px;
     }
     .tab-btn {
-      border: 0;
-      background: transparent;
-      color: #355244;
-      padding: 9px 2px;
-      border-radius: 10px;
+      border: 1px solid #cddfd4;
+      background: linear-gradient(180deg, #ffffff 0%, #ebf3ee 100%);
+      color: #2f4b3e;
+      padding: 11px 2px;
+      border-radius: 13px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
       text-align: center;
       cursor: pointer;
-      transition: all 0.15s ease;
+      box-shadow:
+        0 4px 0 #b8cfc1,
+        0 6px 10px rgba(20, 65, 42, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+    .tab-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #b8cfc1,
+        0 2px 4px rgba(20, 65, 42, 0.08);
     }
     .tab-btn.active {
-      background: #ffffff;
-      color: var(--primary);
-      font-weight: 700;
-      box-shadow: 0 2px 6px rgba(15, 42, 28, 0.1);
+      background: linear-gradient(180deg, #27a36c 0%, #18754b 100%);
+      border-color: #146340;
+      color: #ffffff;
+      box-shadow:
+        0 4px 0 #0f4f32,
+        0 7px 14px rgba(20, 90, 58, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .tab-btn.active:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #0f4f32,
+        0 2px 5px rgba(20, 90, 58, 0.24);
     }
 
     .tab-panel { display: none; }
@@ -537,7 +605,7 @@
       </div>
     </div>
 
-    <!-- 가로 1줄 통합 메뉴 바 -->
+    <!-- 4개 카테고리 입체 버튼 -->
     <div class="tab-bar">
       <button class="tab-btn active" id="tabBtn-schedule" onclick="switchTab('schedule')">일정·음성</button>
       <button class="tab-btn" id="tabBtn-address" onclick="switchTab('address')">주소록</button>
@@ -882,7 +950,6 @@ function parseKoreanScheduleVoice(rawText) {
   let hasDate = false;
   let hasTime = false;
 
-  // 한글 시간 숫자 치환 (예: 두시 -> 2시)
   const koHourMap = [
     ["열두시", "12시"], ["열한시", "11시"], ["열시", "10시"], ["아홉시", "9시"],
     ["여덟시", "8시"], ["일곱시", "7시"], ["여섯시", "6시"], ["다섯시", "5시"],
@@ -893,7 +960,6 @@ function parseKoreanScheduleVoice(rawText) {
     work = work.replace(new RegExp(k, "g"), v);
   });
 
-  // 1) 상대 날짜 인식
   if (/글피/.test(work)) {
     targetDate.setDate(targetDate.getDate() + 3);
     hasDate = true;
@@ -911,7 +977,6 @@ function parseKoreanScheduleVoice(rawText) {
     work = work.replace(/오늘(에|까지)?/g, " ");
   }
 
-  // 2) 월/일 인식 (예: 12월 5일)
   const mdMatch = work.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일(에|까지)?/);
   if (mdMatch) {
     const m = Number(mdMatch[1]) - 1;
@@ -924,7 +989,6 @@ function parseKoreanScheduleVoice(rawText) {
     work = work.replace(mdMatch[0], " ");
   }
 
-  // 3) 시간 인식 (예: 오후 2시 30분, 오전 10시 반, 14시)
   const timeMatch = work.match(/(오전|오후|아침|점심|낮|저녁|밤|새벽)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분|\s*반)?(쯤|에|까지|부터)?/);
   if (timeMatch) {
     const meridiem = timeMatch[1] || "";
@@ -936,7 +1000,7 @@ function parseKoreanScheduleVoice(rawText) {
     } else if (meridiem === "오전" || meridiem === "아침" || meridiem === "새벽") {
       if (hour === 12) hour = 0;
     } else if (hour >= 1 && hour <= 6) {
-      hour += 12; // 오전/오후 미언급 시 1~6시는 보통 오후
+      hour += 12;
     }
     targetDate.setHours(hour, min, 0, 0);
     hasTime = true;
@@ -947,11 +1011,9 @@ function parseKoreanScheduleVoice(rawText) {
     ? `${targetDate.getFullYear()}-${pad2(targetDate.getMonth()+1)}-${pad2(targetDate.getDate())}T${pad2(targetDate.getHours())}:${pad2(targetDate.getMinutes())}`
     : "";
 
-  // 4) 제목(메모) 정리: 날짜·시간만 뺀 깔끔한 문구
   let title = work.replace(/\s+/g, " ").trim();
   if (!title) title = text;
 
-  // 5) 길찾기 전용 목적지 정제: 용무·행동 단어 및 조사 제거
   let place = title
     .replace(/\s*(건강검진|진료|예약|방문|미팅|약속|회의|검진|상담|치료|수술|접종|정비|세차|점검|모임|식사|점심|저녁|아침|만남|만나기|보러가기|보러|가기|가야\s*돼|가야\s*함|가야|출발|도착|일정|들르기|받기|받으러|하러|하기|있음|있어|가요|갑니다)\s*/g, " ")
     .replace(/(에서|으로|로|에|을|를)(\s|$)/g, "$2")
@@ -1389,7 +1451,6 @@ async function saveScheduleForm() {
   const targetPlace = place || title;
   let lat = null, lng = null;
 
-  // 주소록에 같은 이름이 있으면 저장된 좌표 우선 사용
   const matchedFav = state.favorites.find((f) => f.name === targetPlace || f.address === targetPlace);
   if (matchedFav && matchedFav.lat && matchedFav.lng) {
     lat = matchedFav.lat;
@@ -1460,7 +1521,7 @@ function startEditSchedule(id) {
   document.getElementById("schCancelEditBtn").classList.remove("hidden");
   document.getElementById("scheduleFormCard").classList.add("card-editing");
   document.getElementById("scheduleFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
-  showToast("수정할 내용을 고친 뒤 [일정 수정 완료]를 누르세요.");
+  showToast("상단 입력칸에서 내용을 고친 뒤 [일정 수정 완료]를 누르세요.");
 }
 
 function cancelEditSchedule(silent) {
@@ -1874,12 +1935,14 @@ function renderSchedules() {
           ${isNext ? `<span class="badge badge-next">다음 일정</span> ` : ""}
           <span class="badge">${esc(formatScheduleTime(s.time))}</span>
           ${s.lat && s.lng ? ` <span class="badge badge-gps">바로 길안내</span>` : ""}
-          <div class="item-title">${esc(s.title)}</div>
-          <div class="hint" style="margin-top:2px;">목적지: ${esc(s.place)}</div>
         </div>
+        <div class="row-between" style="margin-top:6px;">
+          <div class="item-title grow" style="margin-top:0;">${esc(s.title)}</div>
+          <button class="btn btn-sm btn-blue-soft" onclick="startEditSchedule(${s.id})">수정</button>
+        </div>
+        <div class="hint" style="margin-top:3px;">목적지: ${esc(s.place)}</div>
         <div class="item-actions">
           <button class="btn btn-sm btn-primary" onclick="requestNavi('${escJs(s.place)}', ${s.lat ?? "null"}, ${s.lng ?? "null"})">길찾기</button>
-          <button class="btn btn-sm btn-blue-soft" onclick="startEditSchedule(${s.id})">수정</button>
           <button class="btn btn-sm" onclick="addFavorite('${escJs(s.title)}', '${escJs(s.place)}', ${s.lat ?? "null"}, ${s.lng ?? "null"})">주소록 저장</button>
           <button class="btn btn-sm btn-danger-soft" onclick="deleteSchedule(${s.id})">삭제</button>
         </div>
