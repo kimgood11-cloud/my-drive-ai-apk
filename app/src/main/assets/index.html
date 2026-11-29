@@ -531,6 +531,11 @@
     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
     <circle cx="12" cy="13" r="4"></circle>
   </symbol>
+  <symbol id="ico-img" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+    <polyline points="21 15 16 10 5 21"></polyline>
+  </symbol>
   <symbol id="ico-book" viewBox="0 0 24 24">
     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
@@ -563,7 +568,6 @@
       <button class="btn btn-sm" onclick="toggleSettings()">닫기</button>
     </div>
 
-    <!-- 차량 블루투스 설정 (메인에서 이곳으로 이동) -->
     <div class="card">
       <div class="row-between" style="margin-bottom:10px;">
         <div class="card-title">차량 블루투스 자동 알림</div>
@@ -626,7 +630,6 @@
       </div>
     </div>
 
-    <!-- 파일 가져오기 · 내보내기 (.json / .ics / CSV 통합) -->
     <div class="card">
       <div class="card-head">
         <div class="card-title">데이터 백업 · 가져오기 · CSV</div>
@@ -665,7 +668,7 @@
       <button class="btn btn-sm btn-soft" onclick="speakNextSchedule()">일정 듣기</button>
     </div>
 
-    <!-- 핵심 출발 카드 (내비 선택 + 원터치 고정 + 빠른 출발) -->
+    <!-- 핵심 출발 카드 -->
     <div class="card">
       <div class="navi-grid">
         <button class="navi-btn naver" id="navi-naver" onclick="selectNavi('naver')">네이버 지도</button>
@@ -682,7 +685,7 @@
       </div>
     </div>
 
-    <!-- ① 일정 · 음성 탭 (목록 우선 + 펼침 입력) -->
+    <!-- ① 일정 · 음성 탭 -->
     <div class="tab-panel active" id="panel-schedule">
       <div class="card">
         <div class="row-between" style="margin-bottom:10px;">
@@ -695,7 +698,6 @@
           </div>
         </div>
 
-        <!-- 접히는 일정 입력 폼 -->
         <div class="form-drawer" id="scheduleFormDrawer">
           <div class="row-between" style="margin-bottom:8px;">
             <strong style="font-size:13.5px; color:var(--text);" id="schFormHeading">새 일정 등록</strong>
@@ -723,11 +725,9 @@
           </div>
         </div>
 
-        <!-- 일정 목록이 바로 보임 -->
         <div id="scheduleList"></div>
       </div>
 
-      <!-- 운전 중 음성 메모 -->
       <div class="card">
         <div class="row-between" style="margin-bottom:10px;">
           <div class="card-title">운전 중 음성 메모</div>
@@ -753,7 +753,7 @@
       </div>
     </div>
 
-    <!-- ② 주소록 탭 (검색·목록 우선 + 펼침 입력) -->
+    <!-- ② 주소록 탭 -->
     <div class="tab-panel" id="panel-address">
       <div class="card">
         <div class="row-between" style="margin-bottom:10px;">
@@ -761,7 +761,6 @@
           <button class="btn btn-sm btn-primary" onclick="toggleForm('address')">+ 주소 추가</button>
         </div>
 
-        <!-- 접히는 주소록 추가 폼 -->
         <div class="form-drawer" id="addressFormDrawer">
           <div class="row-between" style="margin-bottom:8px;">
             <strong style="font-size:13.5px;">새 주소 저장</strong>
@@ -789,7 +788,6 @@
           </div>
         </div>
 
-        <!-- 통합 검색 & 목록 -->
         <div class="row" style="margin-bottom:12px;">
           <input id="addrSearchInput" class="grow" placeholder="저장된 장소명 또는 주소 검색" oninput="renderAddressTab()" />
           <button class="btn-mic" onclick="startVoice('addrSearch')" aria-label="주소 검색 음성 입력">
@@ -801,7 +799,7 @@
       </div>
     </div>
 
-    <!-- ③ 주차 스냅 탭 (보관함 우선 + 펼침 입력) -->
+    <!-- ③ 주차 스냅 탭 (카메라 촬영 + 앨범 선택 분리) -->
     <div class="tab-panel" id="panel-snap">
       <div class="card">
         <div class="row-between" style="margin-bottom:10px;">
@@ -812,7 +810,6 @@
           <button class="btn btn-sm btn-primary" onclick="toggleForm('snap')">+ 스냅 기록</button>
         </div>
 
-        <!-- 접히는 스냅 입력 폼 -->
         <div class="form-drawer" id="snapFormDrawer">
           <div class="row-between" style="margin-bottom:8px;">
             <strong style="font-size:13.5px;">새 주차 스냅 남기기</strong>
@@ -830,10 +827,19 @@
               <button class="btn btn-sm" onclick="captureGps()">현재 GPS 넣기</button>
               <span id="snapGpsText" class="hint"></span>
             </div>
-            <label class="btn btn-soft btn-full">
-              사진 촬영 또는 앨범 선택
-              <input type="file" id="snapPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handleSnapPhoto(event)" />
-            </label>
+
+            <!-- 카메라 촬영 / 앨범 선택 분리 -->
+            <div class="row">
+              <button type="button" class="btn btn-soft grow" onclick="openSnapCamera()">
+                <svg class="ico" style="width:16px;height:16px;"><use href="#ico-cam"></use></svg>카메라 촬영
+              </button>
+              <label class="btn grow" style="display:inline-flex;">
+                <svg class="ico" style="width:16px;height:16px;"><use href="#ico-img"></use></svg>앨범 선택
+                <input type="file" id="snapPhotoInput" accept="image/*" style="display:none;" onchange="handleSnapPhoto(event)" />
+              </label>
+            </div>
+            <input type="file" id="snapCameraFallback" accept="image/*" capture="environment" style="display:none;" onchange="handleSnapPhoto(event)" />
+
             <img id="snapPreview" class="snap-img" style="display:none;" />
             <button class="btn btn-primary btn-full" onclick="addSnap()">주차 스냅 저장</button>
           </div>
@@ -843,7 +849,7 @@
       </div>
     </div>
 
-    <!-- ④ 내 차 장부 탭 (요약·내역 우선 + 펼침 입력) -->
+    <!-- ④ 내 차 장부 탭 -->
     <div class="tab-panel" id="panel-log">
       <div class="card">
         <div class="row-between" style="margin-bottom:10px;">
@@ -851,7 +857,6 @@
           <button class="btn btn-sm btn-primary" onclick="toggleForm('log')">+ 장부 기록</button>
         </div>
 
-        <!-- 접히는 장부 입력 폼 -->
         <div class="form-drawer" id="logFormDrawer">
           <div class="row-between" style="margin-bottom:8px;">
             <strong style="font-size:13.5px;">주유 · 정비 기록</strong>
@@ -1530,7 +1535,7 @@ function recordRecentPlace(address, lat, lng) {
   renderAddressTab();
 }
 
-/* ========== 음성 인식 (STT - 반자동 분리 + 자동 펼침) ========== */
+/* ========== 음성 인식 (STT) ========== */
 function startVoice(target) {
   vibrate(25);
   if (window.AndroidBridge && AndroidBridge.startSpeech) {
@@ -1860,7 +1865,7 @@ function deleteRecent(address) {
   renderAddressTab();
 }
 
-/* ========== ③ 주차 스냅 ========== */
+/* ========== ③ 주차 스냅 (네이티브 카메라 + 앨범 분리) ========== */
 function captureGps() {
   if (!navigator.geolocation) return showToast("GPS를 지원하지 않는 환경입니다.");
   navigator.geolocation.getCurrentPosition(
@@ -1871,6 +1876,24 @@ function captureGps() {
     () => showToast("GPS 위치를 가져오지 못했습니다.")
   );
 }
+
+function openSnapCamera() {
+  vibrate(25);
+  if (window.AndroidBridge && AndroidBridge.captureSnapPhoto) {
+    AndroidBridge.captureSnapPhoto();
+  } else {
+    document.getElementById("snapCameraFallback").click();
+  }
+}
+
+window.onNativeCameraPhoto = function (dataUrl) {
+  if (!dataUrl) return;
+  pendingPhotoDataUrl = dataUrl;
+  const preview = document.getElementById("snapPreview");
+  preview.src = pendingPhotoDataUrl;
+  preview.style.display = "block";
+  showToast("카메라로 촬영한 사진이 준비되었습니다.");
+};
 
 function handleSnapPhoto(ev) {
   const file = ev.target.files[0];
@@ -1925,6 +1948,7 @@ function addSnap() {
   const stamp = nowStamp();
   document.getElementById("snapMemo").value = "";
   document.getElementById("snapPhotoInput").value = "";
+  document.getElementById("snapCameraFallback").value = "";
   document.getElementById("snapPreview").style.display = "none";
   document.getElementById("snapGpsText").textContent = "";
   pendingPhotoDataUrl = "";
