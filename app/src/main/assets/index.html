@@ -9,8 +9,8 @@
       --bg: #e6f0ea;
       --surface: #ffffff;
       --surface-soft: #f2f7f4;
-      --line: rgba(20, 83, 45, 0.11);
-      --text: #16241d;
+      --line: rgba(20, 83, 45, 0.1);
+      --text: #15241c;
       --text-sub: #475e52;
       --text-muted: #768e82;
       --primary: #1f8a5b;
@@ -20,7 +20,7 @@
       --accent-blue-tint: #eaf2ff;
       --danger: #dc2626;
       --danger-tint: #feecec;
-      --shadow: 0 3px 14px rgba(20, 65, 42, 0.07);
+      --shadow: 0 2px 12px rgba(20, 65, 42, 0.06);
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 9px;
@@ -30,7 +30,7 @@
 
     body {
       margin: 0;
-      padding: 14px 14px 56px;
+      padding: 12px 14px 96px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -43,16 +43,16 @@
     .wrap { max-width: 640px; margin: 0 auto; }
     .hidden { display: none !important; }
 
-    /* 상단 1줄 헤더 + 입체 제목 */
+    /* 상단 1줄 헤더 */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 6px 2px 15px;
+      padding: 4px 2px 12px;
     }
     .brand {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       color: #0f3d27;
       letter-spacing: -0.03em;
@@ -60,20 +60,18 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      text-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.9),
-        0 2px 0 #bdd7c7,
-        0 4px 8px rgba(15, 61, 39, 0.22);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
     }
-    .brand-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #6ee7b7 0%, #1f8a5b 55%, #0f4c30 100%);
-      box-shadow:
-        inset 0 1px 2px rgba(255, 255, 255, 0.7),
-        0 2px 5px rgba(15, 61, 39, 0.35);
-      display: inline-block;
+    .brand-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #2cb578 0%, #166e46 100%);
+      box-shadow: 0 2px 6px rgba(15, 61, 39, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
       flex-shrink: 0;
     }
 
@@ -93,15 +91,23 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
     }
     .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:active { background: var(--primary-hover); }
+    .btn-primary {
+      background: linear-gradient(180deg, #259e69 0%, #19794f 100%);
+      color: #fff;
+      box-shadow: 0 3px 0 #115738, 0 5px 12px rgba(20, 90, 58, 0.22);
+    }
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #115738, 0 2px 4px rgba(20, 90, 58, 0.2);
+    }
     .btn-soft { background: var(--primary-tint); color: var(--primary); }
     .btn-blue-soft { background: var(--accent-blue-tint); color: var(--accent-blue); }
     .btn-danger-soft { background: var(--danger-tint); color: var(--danger); }
-    .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: var(--radius-sm); }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: var(--radius-sm); box-shadow: none; }
+    .btn-sm.btn-primary { box-shadow: 0 2px 6px rgba(20, 90, 58, 0.2); }
     .btn-full { width: 100%; text-align: center; padding: 11px 14px; font-size: 14px; }
 
     /* 마이크 아이콘 버튼 */
@@ -118,10 +124,9 @@
       justify-content: center;
       flex-shrink: 0;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
     }
     .btn-mic:active { background: #cdebd9; transform: scale(0.95); }
-    .mic-ico {
+    .ico {
       width: 17px;
       height: 17px;
       stroke: currentColor;
@@ -139,12 +144,52 @@
       color: #ffffff;
       padding: 11px 14px;
       border-radius: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 13px;
       font-weight: 500;
       box-shadow: 0 6px 20px rgba(15, 42, 28, 0.2);
     }
     .toast.show { display: block; }
+
+    /* 1줄 블루투스 상태바 */
+    .bt-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid #c3dfd0;
+      border-radius: 14px;
+      padding: 8px 10px 8px 12px;
+      margin-bottom: 10px;
+    }
+    .bt-status-tap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+    .bt-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+    .bt-dot.on {
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+    }
+    .bt-status-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     /* 입력 요소 */
     input, select, textarea {
@@ -210,19 +255,11 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
-      padding: 16px;
+      padding: 15px;
       margin-bottom: 12px;
       box-shadow: var(--shadow);
     }
-    .card-bt {
-      background: linear-gradient(180deg, #edf7f1 0%, #ffffff 100%);
-      border: 1px solid #b9dfc8;
-    }
-    .card-editing {
-      border: 1.5px solid var(--accent-blue);
-      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.12);
-    }
-    .card-head { margin-bottom: 12px; }
+    .card-head { margin-bottom: 10px; }
     .card-title {
       font-size: 15px;
       font-weight: 700;
@@ -237,92 +274,65 @@
       gap: 8px;
       background: var(--surface-soft);
       border-radius: var(--radius-md);
-      padding: 8px 11px;
+      padding: 9px 12px;
       margin-bottom: 10px;
     }
 
-    /* 설정·백업 단독 화면 */
-    .settings-screen { display: none; }
-    .settings-screen.open { display: block; }
-    .settings-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    /* 접고 펼치는 입력 폼 박스 */
+    .form-drawer {
+      display: none;
+      background: #f7fbf8;
+      border: 1px solid #cce3d5;
+      border-radius: 14px;
+      padding: 12px;
       margin-bottom: 12px;
-      padding: 2px;
     }
-    .settings-top h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      color: #123826;
+    .form-drawer.open { display: block; }
+    .form-drawer.editing {
+      border: 1.5px solid var(--accent-blue);
+      background: #f5f9ff;
     }
 
-    /* 내비 선택: 입체 3D 버튼 */
+    /* 내비 선택: 선택된 버튼만 입체감 강조 */
     .navi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 11px;
     }
     .navi-btn {
-      padding: 11px 4px;
-      border-radius: 12px;
-      border: 1px solid #d4e3da;
-      background: linear-gradient(180deg, #ffffff 0%, #edf4f0 100%);
+      padding: 10px 4px;
+      border-radius: 11px;
+      border: 1px solid #dce8e1;
+      background: var(--surface-soft);
       color: var(--text-sub);
-      font-weight: 700;
+      font-weight: 600;
       font-size: 13px;
       white-space: nowrap;
       cursor: pointer;
-      box-shadow:
-        0 4px 0 #c2d6ca,
-        0 6px 10px rgba(20, 65, 42, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+      transition: all 0.12s ease;
     }
-    .navi-btn:active {
-      transform: translateY(3px);
-      box-shadow:
-        0 1px 0 #c2d6ca,
-        0 2px 4px rgba(20, 65, 42, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.7);
-    }
+    .navi-btn:active { transform: scale(0.97); }
     .navi-btn.active.naver {
       background: linear-gradient(180deg, #27c765 0%, #169c4b 100%);
       border-color: #15803d;
       color: #ffffff;
-      box-shadow:
-        0 4px 0 #116632,
-        0 6px 14px rgba(22, 163, 74, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
-    .navi-btn.active.naver:active {
-      box-shadow: 0 1px 0 #116632, 0 2px 5px rgba(22, 163, 74, 0.25);
+      font-weight: 700;
+      box-shadow: 0 3px 0 #116632, 0 5px 12px rgba(22, 163, 74, 0.25);
     }
     .navi-btn.active.kakao {
       background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
       border-color: #ca8a04;
       color: #3f2800;
-      box-shadow:
-        0 4px 0 #a16207,
-        0 6px 14px rgba(202, 138, 4, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.65);
-    }
-    .navi-btn.active.kakao:active {
-      box-shadow: 0 1px 0 #a16207, 0 2px 5px rgba(202, 138, 4, 0.25);
+      font-weight: 700;
+      box-shadow: 0 3px 0 #a16207, 0 5px 12px rgba(202, 138, 4, 0.25);
     }
     .navi-btn.active.tmap {
       background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
       border-color: #1e40af;
       color: #ffffff;
-      box-shadow:
-        0 4px 0 #172554,
-        0 6px 14px rgba(37, 99, 235, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
-    .navi-btn.active.tmap:active {
-      box-shadow: 0 1px 0 #172554, 0 2px 5px rgba(37, 99, 235, 0.25);
+      font-weight: 700;
+      box-shadow: 0 3px 0 #172554, 0 5px 12px rgba(37, 99, 235, 0.25);
     }
 
     /* 원터치 자주 가는 곳 */
@@ -346,52 +356,24 @@
       cursor: pointer;
     }
 
-    /* 4개 카테고리: 입체 3D 버튼 그룹 */
-    .tab-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-      margin: 14px 0 16px;
+    /* 설정·백업 단독 화면 */
+    .settings-screen { display: none; }
+    .settings-screen.open { display: block; }
+    .settings-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 2px;
     }
-    .tab-btn {
-      border: 1px solid #cddfd4;
-      background: linear-gradient(180deg, #ffffff 0%, #ebf3ee 100%);
-      color: #2f4b3e;
-      padding: 11px 2px;
-      border-radius: 13px;
-      font-size: 13px;
+    .settings-top h2 {
+      margin: 0;
+      font-size: 16px;
       font-weight: 700;
-      white-space: nowrap;
-      text-align: center;
-      cursor: pointer;
-      box-shadow:
-        0 4px 0 #b8cfc1,
-        0 6px 10px rgba(20, 65, 42, 0.09),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
-    }
-    .tab-btn:active {
-      transform: translateY(3px);
-      box-shadow:
-        0 1px 0 #b8cfc1,
-        0 2px 4px rgba(20, 65, 42, 0.08);
-    }
-    .tab-btn.active {
-      background: linear-gradient(180deg, #27a36c 0%, #18754b 100%);
-      border-color: #146340;
-      color: #ffffff;
-      box-shadow:
-        0 4px 0 #0f4f32,
-        0 7px 14px rgba(20, 90, 58, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
-    .tab-btn.active:active {
-      transform: translateY(3px);
-      box-shadow:
-        0 1px 0 #0f4f32,
-        0 2px 5px rgba(20, 90, 58, 0.24);
+      color: #123826;
     }
 
+    /* 탭 패널 */
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
@@ -403,11 +385,14 @@
       padding: 12px;
       margin-top: 8px;
     }
+    .item-next {
+      background: #eef8f2;
+      border: 1.5px solid #9fd5b8;
+    }
     .item-title {
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--text);
-      margin-top: 4px;
     }
     .badge {
       display: inline-block;
@@ -424,13 +409,6 @@
     .badge-gps { background: #e0f2fe; color: #0369a1; }
     .item-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
 
-    .bt-tip {
-      margin-top: 8px;
-      font-size: 12px;
-      color: var(--primary);
-      font-weight: 600;
-    }
-
     .snap-img {
       width: 100%;
       max-height: 220px;
@@ -439,7 +417,59 @@
       margin-top: 8px;
     }
 
-    /* 후보지 선택 리스트 (모달 내부) */
+    /* 하단 고정 내비게이션 바 */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(20, 83, 45, 0.12);
+      box-shadow: 0 -4px 16px rgba(15, 42, 28, 0.08);
+      padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .nav-item {
+      border: 0;
+      background: transparent;
+      color: #6b8075;
+      padding: 7px 2px 6px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .nav-item.active {
+      background: var(--primary-tint);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* 모달 */
     .cand-btn {
       width: 100%;
       text-align: left;
@@ -454,7 +484,6 @@
     .cand-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
     .cand-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
 
-    /* 모달 */
     .modal-bg {
       display: none;
       position: fixed;
@@ -480,7 +509,7 @@
   </style>
 </head>
 <body>
-<!-- 공용 마이크 SVG 심볼 -->
+<!-- 공용 SVG 아이콘 심볼 -->
 <svg style="display:none;">
   <symbol id="ico-mic" viewBox="0 0 24 24">
     <rect x="9" y="2" width="6" height="12" rx="3"></rect>
@@ -488,12 +517,40 @@
     <line x1="12" y1="19" x2="12" y2="22"></line>
     <line x1="8" y1="22" x2="16" y2="22"></line>
   </symbol>
+  <symbol id="ico-cal" viewBox="0 0 24 24">
+    <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+    <line x1="16" y1="2" x2="16" y2="6"></line>
+    <line x1="8" y1="2" x2="8" y2="6"></line>
+    <line x1="3" y1="10" x2="21" y2="10"></line>
+  </symbol>
+  <symbol id="ico-pin" viewBox="0 0 24 24">
+    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+    <circle cx="12" cy="10" r="3"></circle>
+  </symbol>
+  <symbol id="ico-cam" viewBox="0 0 24 24">
+    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+    <circle cx="12" cy="13" r="4"></circle>
+  </symbol>
+  <symbol id="ico-book" viewBox="0 0 24 24">
+    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+  </symbol>
+  <symbol id="ico-car" viewBox="0 0 24 24">
+    <path d="M5 17h14v-5l-2-5H7l-2 5v5z"></path>
+    <circle cx="7.5" cy="17.5" r="1.5"></circle>
+    <circle cx="16.5" cy="17.5" r="1.5"></circle>
+  </symbol>
 </svg>
 
 <div class="wrap">
   <!-- 상단 1줄 헤더 -->
   <div class="topbar">
-    <div class="brand"><span class="brand-dot"></span>마이 드라이브 AI</div>
+    <div class="brand">
+      <span class="brand-badge">
+        <svg class="ico" style="width:15px;height:15px;"><use href="#ico-car"></use></svg>
+      </span>
+      마이 드라이브 AI
+    </div>
     <button class="btn btn-soft btn-sm" id="toggleSettingsBtn" onclick="toggleSettings()">설정 · 백업</button>
   </div>
 
@@ -504,6 +561,24 @@
     <div class="settings-top">
       <h2>설정 및 백업 관리</h2>
       <button class="btn btn-sm" onclick="toggleSettings()">닫기</button>
+    </div>
+
+    <!-- 차량 블루투스 설정 (메인에서 이곳으로 이동) -->
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px;">
+        <div class="card-title">차량 블루투스 자동 알림</div>
+        <div class="seg">
+          <button id="btOnBtn" onclick="setBtAuto(true)">켜기</button>
+          <button id="btOffBtn" onclick="setBtAuto(false)">끄기</button>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="row">
+          <input id="btKeywordInput" class="grow" placeholder="내 차 블루투스 이름 (예: mycar)" oninput="saveBtKeyword()" />
+          <button class="btn btn-sm btn-soft" onclick="testBluetooth()">테스트</button>
+        </div>
+        <div class="hint" style="color:var(--primary); font-weight:600;">일정이 있으면 블루투스 기능을 사용해 보세요.</div>
+      </div>
     </div>
 
     <div class="card">
@@ -551,16 +626,28 @@
       </div>
     </div>
 
+    <!-- 파일 가져오기 · 내보내기 (.json / .ics / CSV 통합) -->
     <div class="card">
       <div class="card-head">
-        <div class="card-title">전체 파일 백업 및 복원</div>
+        <div class="card-title">데이터 백업 · 가져오기 · CSV</div>
       </div>
-      <div class="row-wrap">
-        <button class="btn btn-sm btn-primary" onclick="exportBackupJson()">백업 저장 (.json)</button>
-        <label class="btn btn-sm" style="display:inline-flex;">
-          백업 불러오기
-          <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)" />
-        </label>
+      <div class="stack">
+        <div class="row-wrap">
+          <button class="btn btn-sm btn-primary" onclick="exportBackupJson()">전체 백업 (.json)</button>
+          <label class="btn btn-sm" style="display:inline-flex;">
+            백업 복원
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)" />
+          </label>
+          <label class="btn btn-sm btn-soft" style="display:inline-flex;">
+            .ics 일정 불러오기
+            <input type="file" accept=".ics,text/calendar" style="display:none;" onchange="importIcs(event)" />
+          </label>
+        </div>
+        <div class="row-wrap" style="padding-top:4px; border-top:1px solid var(--line);">
+          <button class="btn btn-sm" onclick="exportFavsCsv()">주소록 CSV</button>
+          <button class="btn btn-sm" onclick="exportMemosCsv()">음성메모 CSV</button>
+          <button class="btn btn-sm" onclick="exportLogsCsv()">내차장부 CSV</button>
+        </div>
       </div>
     </div>
 
@@ -569,229 +656,260 @@
 
   <!-- 메인 화면 -->
   <div id="mainContentView">
-    <!-- 차량 블루투스 카드 -->
-    <div class="card card-bt">
-      <div class="row-between" style="margin-bottom:9px;">
-        <div class="card-title">차량 블루투스 알림</div>
-        <div class="row">
-          <div class="seg">
-            <button id="btOnBtn" onclick="setBtAuto(true)">켜기</button>
-            <button id="btOffBtn" onclick="setBtAuto(false)">끄기</button>
-          </div>
-          <button class="btn btn-sm btn-soft" onclick="testBluetooth()">테스트</button>
-        </div>
+    <!-- 1줄 블루투스 상태바 -->
+    <div class="bt-strip">
+      <div class="bt-status-tap" onclick="toggleSettings()">
+        <span class="bt-dot" id="btStatusDot"></span>
+        <span class="bt-status-text" id="btStatusText">블루투스 알림 꺼짐 (눌러서 설정)</span>
       </div>
-      <div class="row">
-        <input id="btKeywordInput" class="grow" placeholder="내 차 블루투스 이름 (예: mycar)" oninput="saveBtKeyword()" />
-        <button class="btn btn-sm" onclick="speakNextSchedule()">일정 듣기</button>
-      </div>
-      <div class="bt-tip">일정이 있으면 블루투스 기능을 사용해 보세요.</div>
+      <button class="btn btn-sm btn-soft" onclick="speakNextSchedule()">일정 듣기</button>
     </div>
 
-    <!-- 내비 선택 & 빠른 출발 -->
+    <!-- 핵심 출발 카드 (내비 선택 + 원터치 고정 + 빠른 출발) -->
     <div class="card">
       <div class="navi-grid">
         <button class="navi-btn naver" id="navi-naver" onclick="selectNavi('naver')">네이버 지도</button>
         <button class="navi-btn kakao" id="navi-kakao" onclick="selectNavi('kakao')">카카오내비</button>
-        <button class="navi-btn tmap"  id="navi-tmap"  onclick="selectNavi('tmap')">티맵(TMAP)</button>
+        <button class="navi-btn tmap"  id="navi-tmap"  onclick="selectNavi('tmap')">티맵</button>
       </div>
       <div id="pinnedArea"></div>
       <div class="row">
         <input id="quickDestInput" class="grow" placeholder="목적지 입력 또는 음성 검색" />
         <button class="btn-mic" onclick="startVoice('quick')" aria-label="목적지 음성 입력">
-          <svg class="mic-ico"><use href="#ico-mic"></use></svg>
+          <svg class="ico"><use href="#ico-mic"></use></svg>
         </button>
-        <button class="btn btn-primary" onclick="goQuickNavi()">출발</button>
+        <button class="btn btn-primary" onclick="goQuickNavi()" style="padding:10px 16px;">출발</button>
       </div>
     </div>
 
-    <!-- 4개 카테고리 입체 버튼 -->
-    <div class="tab-bar">
-      <button class="tab-btn active" id="tabBtn-schedule" onclick="switchTab('schedule')">일정·음성</button>
-      <button class="tab-btn" id="tabBtn-address" onclick="switchTab('address')">주소록</button>
-      <button class="tab-btn" id="tabBtn-snap" onclick="switchTab('snap')">주차스냅</button>
-      <button class="tab-btn" id="tabBtn-log" onclick="switchTab('log')">내차장부</button>
-    </div>
-
-    <!-- ① 일정 · 음성 탭 -->
+    <!-- ① 일정 · 음성 탭 (목록 우선 + 펼침 입력) -->
     <div class="tab-panel active" id="panel-schedule">
-      <div class="card" id="scheduleFormCard">
-        <div class="card-head row-between">
-          <div>
-            <div class="card-title" id="schFormHeading">약속 일정 등록</div>
-            <div class="hint" style="margin-top:2px;">말하면 날짜·시간·목적지를 자동 분리해 채워드립니다. 확인 후 저장하세요.</div>
-          </div>
-        </div>
-
-        <div class="row" style="margin-bottom:10px;">
-          <button class="btn btn-soft grow" onclick="startVoice('schedule')">
-            <svg class="mic-ico"><use href="#ico-mic"></use></svg>말로 일정 입력
-          </button>
-          <label class="btn btn-sm" style="display:inline-flex;">
-            .ics 불러오기
-            <input type="file" accept=".ics,text/calendar" style="display:none;" onchange="importIcs(event)" />
-          </label>
-        </div>
-
-        <div class="stack">
-          <div class="field-label">일정 제목 (메모)</div>
-          <input id="schTitle" placeholder="예: 부천 속편한내과 진료" />
-
-          <div class="field-label">약속 날짜 · 시간</div>
-          <input id="schTime" type="datetime-local" />
-
-          <div class="field-label">길찾기 목적지 (지역 + 장소명 또는 주소)</div>
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div class="card-title">내 약속 일정</div>
           <div class="row">
-            <input id="schPlace" class="grow" placeholder="예: 부천 속편한내과" />
-            <button class="btn-mic" onclick="startVoice('schPlace')" aria-label="일정 목적지 음성 입력">
-              <svg class="mic-ico"><use href="#ico-mic"></use></svg>
+            <button class="btn btn-sm btn-soft" onclick="startVoice('schedule')">
+              <svg class="ico" style="width:14px;height:14px;"><use href="#ico-mic"></use></svg>말로 입력
             </button>
-          </div>
-
-          <div class="row" style="margin-top:2px;">
-            <button class="btn btn-primary grow" id="schSubmitBtn" onclick="saveScheduleForm()" style="padding:11px 14px;">일정 추가</button>
-            <button class="btn hidden" id="schCancelEditBtn" onclick="cancelEditSchedule()" style="padding:11px 14px;">취소</button>
+            <button class="btn btn-sm btn-primary" id="toggleSchFormBtn" onclick="toggleForm('schedule')">+ 추가</button>
           </div>
         </div>
 
-        <div id="scheduleList" style="margin-top:14px;"></div>
+        <!-- 접히는 일정 입력 폼 -->
+        <div class="form-drawer" id="scheduleFormDrawer">
+          <div class="row-between" style="margin-bottom:8px;">
+            <strong style="font-size:13.5px; color:var(--text);" id="schFormHeading">새 일정 등록</strong>
+            <button class="btn btn-sm" onclick="cancelEditSchedule(true); toggleForm('schedule', false);">닫기</button>
+          </div>
+          <div class="stack">
+            <div class="field-label">일정 제목 (메모)</div>
+            <input id="schTitle" placeholder="예: 부천 속편한내과 진료" />
+
+            <div class="field-label">약속 날짜 · 시간</div>
+            <input id="schTime" type="datetime-local" />
+
+            <div class="field-label">길찾기 목적지 (지역 + 장소명 또는 주소)</div>
+            <div class="row">
+              <input id="schPlace" class="grow" placeholder="예: 부천 속편한내과" />
+              <button class="btn-mic" onclick="startVoice('schPlace')" aria-label="일정 목적지 음성 입력">
+                <svg class="ico"><use href="#ico-mic"></use></svg>
+              </button>
+            </div>
+
+            <div class="row" style="margin-top:2px;">
+              <button class="btn btn-primary grow" id="schSubmitBtn" onclick="saveScheduleForm()">일정 저장</button>
+              <button class="btn hidden" id="schCancelEditBtn" onclick="cancelEditSchedule()">취소</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 일정 목록이 바로 보임 -->
+        <div id="scheduleList"></div>
       </div>
 
+      <!-- 운전 중 음성 메모 -->
       <div class="card">
-        <div class="card-head row-between">
+        <div class="row-between" style="margin-bottom:10px;">
           <div class="card-title">운전 중 음성 메모</div>
-          <button class="btn btn-sm" onclick="exportMemosCsv()">CSV 저장</button>
+          <div class="row">
+            <button class="btn btn-sm btn-soft" onclick="startVoice('memo')">
+              <svg class="ico" style="width:14px;height:14px;"><use href="#ico-mic"></use></svg>음성 메모
+            </button>
+            <button class="btn btn-sm" onclick="toggleForm('memo')">+ 쓰기</button>
+          </div>
         </div>
-        <div class="row" style="margin-bottom:8px;">
-          <button class="btn btn-soft grow" onclick="startVoice('memo')">
-            <svg class="mic-ico"><use href="#ico-mic"></use></svg>음성 인식 (STT)
-          </button>
-          <button class="btn btn-primary" onclick="addMemo()">메모 저장</button>
+
+        <div class="form-drawer" id="memoFormDrawer">
+          <div class="stack">
+            <textarea id="voiceNoteInput" placeholder="운전 중 떠오른 내용을 말하거나 적어두세요."></textarea>
+            <div class="row">
+              <button class="btn btn-primary grow" onclick="addMemo()">메모 저장</button>
+              <button class="btn" onclick="toggleForm('memo', false)">닫기</button>
+            </div>
+          </div>
         </div>
-        <textarea id="voiceNoteInput" placeholder="운전 중 떠오른 내용을 말하거나 적어두세요."></textarea>
-        <div id="memoList" style="margin-top:10px;"></div>
+
+        <div id="memoList"></div>
       </div>
     </div>
 
-    <!-- ② 주소록 탭 -->
+    <!-- ② 주소록 탭 (검색·목록 우선 + 펼침 입력) -->
     <div class="tab-panel" id="panel-address">
       <div class="card">
-        <div class="card-head row-between">
+        <div class="row-between" style="margin-bottom:10px;">
           <div class="card-title">자주 가는 주소록</div>
-          <button class="btn btn-sm" onclick="exportFavsCsv()">CSV 저장</button>
+          <button class="btn btn-sm btn-primary" onclick="toggleForm('address')">+ 주소 추가</button>
         </div>
-        <div class="hint" style="margin-bottom:10px;">정확 좌표를 고정해 두면 출발 시 주변 목록 없이 1곳으로 바로 길안내합니다.</div>
-        <div class="stack">
-          <div class="row">
-            <input id="favName" class="grow" placeholder="장소 별명 (예: 집, 단골 정비소)" />
-            <button class="btn-mic" onclick="startVoice('favName')" aria-label="장소 별명 음성 입력">
-              <svg class="mic-ico"><use href="#ico-mic"></use></svg>
-            </button>
-          </div>
-          <div class="row">
-            <input id="favAddr" class="grow" placeholder="주소 또는 장소명" />
-            <button class="btn-mic" onclick="startVoice('favAddr')" aria-label="주소 음성 입력">
-              <svg class="mic-ico"><use href="#ico-mic"></use></svg>
-            </button>
-          </div>
-          <div class="row-wrap">
-            <button class="btn btn-sm btn-soft" onclick="findFavCoordByText()">주소로 좌표 찾기</button>
-            <button class="btn btn-sm" onclick="captureFavGps()">현재 GPS 좌표</button>
-            <span id="favCoordStatus" class="hint"></span>
-          </div>
-          <button class="btn btn-primary btn-full" onclick="addFavorite()">주소록에 저장</button>
-        </div>
-      </div>
 
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">저장된 주소 검색</div>
+        <!-- 접히는 주소록 추가 폼 -->
+        <div class="form-drawer" id="addressFormDrawer">
+          <div class="row-between" style="margin-bottom:8px;">
+            <strong style="font-size:13.5px;">새 주소 저장</strong>
+            <button class="btn btn-sm" onclick="toggleForm('address', false)">닫기</button>
+          </div>
+          <div class="stack">
+            <div class="row">
+              <input id="favName" class="grow" placeholder="장소 별명 (예: 집, 단골 정비소)" />
+              <button class="btn-mic" onclick="startVoice('favName')" aria-label="장소 별명 음성 입력">
+                <svg class="ico"><use href="#ico-mic"></use></svg>
+              </button>
+            </div>
+            <div class="row">
+              <input id="favAddr" class="grow" placeholder="주소 또는 장소명" />
+              <button class="btn-mic" onclick="startVoice('favAddr')" aria-label="주소 음성 입력">
+                <svg class="ico"><use href="#ico-mic"></use></svg>
+              </button>
+            </div>
+            <div class="row-wrap">
+              <button class="btn btn-sm btn-soft" onclick="findFavCoordByText()">주소로 좌표 찾기</button>
+              <button class="btn btn-sm" onclick="captureFavGps()">현재 GPS 좌표</button>
+              <span id="favCoordStatus" class="hint"></span>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="addFavorite()">주소록에 저장</button>
+          </div>
         </div>
-        <div class="row">
-          <input id="addrSearchInput" class="grow" placeholder="장소명이나 주소 일부를 입력해 검색" oninput="renderAddressTab()" />
+
+        <!-- 통합 검색 & 목록 -->
+        <div class="row" style="margin-bottom:12px;">
+          <input id="addrSearchInput" class="grow" placeholder="저장된 장소명 또는 주소 검색" oninput="renderAddressTab()" />
           <button class="btn-mic" onclick="startVoice('addrSearch')" aria-label="주소 검색 음성 입력">
-            <svg class="mic-ico"><use href="#ico-mic"></use></svg>
+            <svg class="ico"><use href="#ico-mic"></use></svg>
           </button>
         </div>
-        <div id="favList" style="margin-top:12px;"></div>
+        <div id="favList"></div>
         <div id="recentList" style="margin-top:16px;"></div>
       </div>
     </div>
 
-    <!-- ③ 주차 스냅 탭 -->
+    <!-- ③ 주차 스냅 탭 (보관함 우선 + 펼침 입력) -->
     <div class="tab-panel" id="panel-snap">
       <div class="card">
-        <div class="card-head row-between">
-          <div class="card-title">주차 · 외출 스냅</div>
-          <span class="badge" id="snapCountBadge">0 / 20장</span>
-        </div>
-        <div class="hint" style="margin-bottom:10px;">사진은 자동 압축되며 앱 내부에는 최근 20장까지 보관됩니다.</div>
-        <div class="stack">
-          <input id="snapFolder" placeholder="분류명 (예: 지하주차장, 마트, 병원)" value="주차위치" />
+        <div class="row-between" style="margin-bottom:10px;">
           <div class="row">
-            <input id="snapMemo" class="grow" placeholder="주차 기둥 번호나 메모 (예: 지하 2층 B-14)" />
-            <button class="btn-mic" onclick="startVoice('snapMemo')" aria-label="주차 메모 음성 입력">
-              <svg class="mic-ico"><use href="#ico-mic"></use></svg>
-            </button>
+            <div class="card-title">주차 · 외출 스냅</div>
+            <span class="badge" id="snapCountBadge">0 / 20</span>
           </div>
-          <div class="row-wrap">
-            <button class="btn btn-sm" onclick="captureGps()">현재 GPS 위치 넣기</button>
-            <span id="snapGpsText" class="hint"></span>
-          </div>
-          <label class="btn btn-soft btn-full">
-            사진 촬영 또는 앨범 선택
-            <input type="file" id="snapPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handleSnapPhoto(event)" />
-          </label>
-          <img id="snapPreview" class="snap-img" style="display:none;" />
-          <button class="btn btn-primary btn-full" onclick="addSnap()">주차 스냅 저장</button>
+          <button class="btn btn-sm btn-primary" onclick="toggleForm('snap')">+ 스냅 기록</button>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">스냅 보관함</div>
+        <!-- 접히는 스냅 입력 폼 -->
+        <div class="form-drawer" id="snapFormDrawer">
+          <div class="row-between" style="margin-bottom:8px;">
+            <strong style="font-size:13.5px;">새 주차 스냅 남기기</strong>
+            <button class="btn btn-sm" onclick="toggleForm('snap', false)">닫기</button>
+          </div>
+          <div class="stack">
+            <input id="snapFolder" placeholder="분류명 (예: 지하주차장, 마트, 병원)" value="주차위치" />
+            <div class="row">
+              <input id="snapMemo" class="grow" placeholder="주차 기둥 번호나 메모 (예: 지하 2층 B-14)" />
+              <button class="btn-mic" onclick="startVoice('snapMemo')" aria-label="주차 메모 음성 입력">
+                <svg class="ico"><use href="#ico-mic"></use></svg>
+              </button>
+            </div>
+            <div class="row-wrap">
+              <button class="btn btn-sm" onclick="captureGps()">현재 GPS 넣기</button>
+              <span id="snapGpsText" class="hint"></span>
+            </div>
+            <label class="btn btn-soft btn-full">
+              사진 촬영 또는 앨범 선택
+              <input type="file" id="snapPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handleSnapPhoto(event)" />
+            </label>
+            <img id="snapPreview" class="snap-img" style="display:none;" />
+            <button class="btn btn-primary btn-full" onclick="addSnap()">주차 스냅 저장</button>
+          </div>
         </div>
+
         <div id="snapList"></div>
       </div>
     </div>
 
-    <!-- ④ 내 차 장부 탭 -->
+    <!-- ④ 내 차 장부 탭 (요약·내역 우선 + 펼침 입력) -->
     <div class="tab-panel" id="panel-log">
       <div class="card">
-        <div class="card-head row-between">
+        <div class="row-between" style="margin-bottom:10px;">
           <div class="card-title">내 차 장부</div>
-          <button class="btn btn-sm" onclick="exportLogsCsv()">CSV 저장</button>
+          <button class="btn btn-sm btn-primary" onclick="toggleForm('log')">+ 장부 기록</button>
         </div>
-        <div class="hint" style="margin-bottom:10px;">구글 드라이브 자동 저장을 켜두면 구글 시트 표에도 자동 누적됩니다.</div>
-        <div class="stack">
-          <div class="row">
-            <input id="logDate" type="date" class="grow" />
-            <select id="logType" class="grow">
-              <option value="주유">주유</option>
-              <option value="정비">정비/소모품</option>
-              <option value="통행료">통행료</option>
-              <option value="주차비">주차비</option>
-              <option value="세차/기타">세차/기타</option>
-            </select>
+
+        <!-- 접히는 장부 입력 폼 -->
+        <div class="form-drawer" id="logFormDrawer">
+          <div class="row-between" style="margin-bottom:8px;">
+            <strong style="font-size:13.5px;">주유 · 정비 기록</strong>
+            <button class="btn btn-sm" onclick="toggleForm('log', false)">닫기</button>
           </div>
-          <div class="row">
-            <input id="logOdometer" type="number" class="grow" placeholder="주행거리 (km)" />
-            <input id="logCost" type="number" class="grow" placeholder="금액 (원)" />
+          <div class="stack">
+            <div class="row">
+              <input id="logDate" type="date" class="grow" />
+              <select id="logType" class="grow">
+                <option value="주유">주유</option>
+                <option value="정비">정비/소모품</option>
+                <option value="통행료">통행료</option>
+                <option value="주차비">주차비</option>
+                <option value="세차/기타">세차/기타</option>
+              </select>
+            </div>
+            <div class="row">
+              <input id="logOdometer" type="number" class="grow" placeholder="주행거리 (km)" />
+              <input id="logCost" type="number" class="grow" placeholder="금액 (원)" />
+            </div>
+            <div class="row">
+              <input id="logMemo" class="grow" placeholder="메모 (예: 엔진오일 교체, 경유 5만원)" />
+              <button class="btn-mic" onclick="startVoice('logMemo')" aria-label="장부 메모 음성 입력">
+                <svg class="ico"><use href="#ico-mic"></use></svg>
+              </button>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="addLog()">장부 기록 저장</button>
           </div>
-          <div class="row">
-            <input id="logMemo" class="grow" placeholder="메모 (예: 엔진오일 교체, 경유 5만원)" />
-            <button class="btn-mic" onclick="startVoice('logMemo')" aria-label="장부 메모 음성 입력">
-              <svg class="mic-ico"><use href="#ico-mic"></use></svg>
-            </button>
-          </div>
-          <button class="btn btn-primary btn-full" onclick="addLog()">장부 기록 저장</button>
         </div>
-        <div id="logSummary" class="sub-strip" style="margin-top:12px; font-weight:700; font-size:13.5px;"></div>
+
+        <div id="logSummary" class="sub-strip" style="font-weight:700; font-size:13.5px;"></div>
         <div id="logList"></div>
       </div>
     </div>
   </div>
 </div>
+
+<!-- 하단 고정 내비게이션 바 -->
+<nav class="bottom-nav" id="bottomNav">
+  <div class="bottom-nav-inner">
+    <button class="nav-item active" id="tabBtn-schedule" onclick="switchTab('schedule')">
+      <svg><use href="#ico-cal"></use></svg>
+      <span>일정·음성</span>
+    </button>
+    <button class="nav-item" id="tabBtn-address" onclick="switchTab('address')">
+      <svg><use href="#ico-pin"></use></svg>
+      <span>주소록</span>
+    </button>
+    <button class="nav-item" id="tabBtn-snap" onclick="switchTab('snap')">
+      <svg><use href="#ico-cam"></use></svg>
+      <span>주차스냅</span>
+    </button>
+    <button class="nav-item" id="tabBtn-log" onclick="switchTab('log')">
+      <svg><use href="#ico-book"></use></svg>
+      <span>내차장부</span>
+    </button>
+  </div>
+</nav>
 
 <!-- 출발 전 확인 / 1곳 선택 모달 -->
 <div id="confirmModal" class="modal-bg">
@@ -913,21 +1031,34 @@ function speak(text) {
   }
 }
 
+function toggleForm(name, forceOpen) {
+  const el = document.getElementById(name + "FormDrawer");
+  if (!el) return;
+  if (typeof forceOpen === "boolean") {
+    el.classList.toggle("open", forceOpen);
+  } else {
+    el.classList.toggle("open");
+  }
+}
+
 function toggleSettings() {
   vibrate(20);
   isSettingsOpen = !isSettingsOpen;
   const settingsView = document.getElementById("settingsView");
   const mainView = document.getElementById("mainContentView");
+  const bottomNav = document.getElementById("bottomNav");
   const topBtn = document.getElementById("toggleSettingsBtn");
 
   if (isSettingsOpen) {
     settingsView.classList.add("open");
     mainView.classList.add("hidden");
+    bottomNav.classList.add("hidden");
     topBtn.textContent = "메인으로";
     topBtn.className = "btn btn-primary btn-sm";
   } else {
     settingsView.classList.remove("open");
     mainView.classList.remove("hidden");
+    bottomNav.classList.remove("hidden");
     topBtn.textContent = "설정 · 백업";
     topBtn.className = "btn btn-soft btn-sm";
   }
@@ -1122,7 +1253,7 @@ window.onBluetoothAlertOpened = function () {
 /* ========== 설정 제어 ========== */
 function setConfirmBeforeNavi(v) { state.settings.confirmBeforeNavi = v; saveState(); renderSettings(); }
 function setBtAuto(v) { state.settings.btAuto = v; saveState(); renderSettings(); showToast(v ? "차량 블루투스 자동 알림을 켰습니다." : "차량 블루투스 자동 알림을 껐습니다."); }
-function saveBtKeyword() { state.settings.btKeyword = document.getElementById("btKeywordInput").value.trim(); saveState(); }
+function saveBtKeyword() { state.settings.btKeyword = document.getElementById("btKeywordInput").value.trim(); saveState(); renderBtStrip(); }
 function setGdriveEnabled(v) { state.settings.gdriveEnabled = v; saveState(); renderSettings(); }
 function saveGdriveUrl() { state.settings.gdriveUrl = document.getElementById("gdriveUrlInput").value.trim(); saveState(); }
 function setLocalFolderEnabled(v) { state.settings.localFolderEnabled = v; saveState(); renderSettings(); }
@@ -1399,7 +1530,7 @@ function recordRecentPlace(address, lat, lng) {
   renderAddressTab();
 }
 
-/* ========== 음성 인식 (STT - 반자동 분리) ========== */
+/* ========== 음성 인식 (STT - 반자동 분리 + 자동 펼침) ========== */
 function startVoice(target) {
   vibrate(25);
   if (window.AndroidBridge && AndroidBridge.startSpeech) {
@@ -1420,13 +1551,14 @@ window.onNativeSpeechResult = function (text, target) {
     document.getElementById("quickDestInput").value = text;
     showToast(`목적지 입력됨: ${text}`);
   } else if (target === "schedule") {
+    toggleForm("schedule", true);
     const parsed = parseKoreanScheduleVoice(text);
     document.getElementById("schTitle").value = parsed.title;
     if (parsed.timeIso) {
       document.getElementById("schTime").value = parsed.timeIso;
     }
     document.getElementById("schPlace").value = parsed.place;
-    showToast("음성을 날짜·제목·목적지로 나눠 채웠습니다. 확인 후 저장하세요.");
+    showToast("음성을 날짜·제목·목적지로 나눠 채웠습니다. 확인 후 [일정 저장]을 누르세요.");
   } else if (target === "schPlace") {
     document.getElementById("schPlace").value = text;
     showToast(`길찾기 목적지 입력됨: ${text}`);
@@ -1449,9 +1581,10 @@ window.onNativeSpeechResult = function (text, target) {
     el.value = el.value ? `${el.value} ${text}` : text;
     showToast("장부 메모가 입력되었습니다.");
   } else {
+    toggleForm("memo", true);
     const box = document.getElementById("voiceNoteInput");
     box.value = box.value ? `${box.value} ${text}` : text;
-    showToast("음성 메모가 입력되었습니다.");
+    showToast("음성 메모가 입력되었습니다. 확인 후 저장하세요.");
   }
 };
 
@@ -1491,6 +1624,7 @@ async function saveScheduleForm() {
       savedItem = state.schedules[idx];
     }
     cancelEditSchedule(true);
+    toggleForm("schedule", false);
     saveState();
     renderSchedules();
     showToast("일정이 수정되었습니다.");
@@ -1511,6 +1645,7 @@ async function saveScheduleForm() {
     document.getElementById("schTitle").value = "";
     document.getElementById("schTime").value = "";
     document.getElementById("schPlace").value = "";
+    toggleForm("schedule", false);
     showToast(lat ? "일정과 정확 좌표가 함께 등록되었습니다." : "일정이 시간순으로 등록되었습니다.");
   }
 
@@ -1527,15 +1662,15 @@ function startEditSchedule(id) {
   const target = state.schedules.find((s) => s.id === id);
   if (!target) return;
   editingScheduleId = id;
+  toggleForm("schedule", true);
   document.getElementById("schTitle").value = target.title || "";
   document.getElementById("schTime").value = target.time || "";
   document.getElementById("schPlace").value = target.place || "";
   document.getElementById("schFormHeading").textContent = "약속 일정 수정 중";
-  document.getElementById("schSubmitBtn").textContent = "일정 수정 완료";
+  document.getElementById("schSubmitBtn").textContent = "수정 완료";
   document.getElementById("schCancelEditBtn").classList.remove("hidden");
-  document.getElementById("scheduleFormCard").classList.add("card-editing");
-  document.getElementById("scheduleFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
-  showToast("상단 입력칸에서 내용을 고친 뒤 [일정 수정 완료]를 누르세요.");
+  document.getElementById("scheduleFormDrawer").classList.add("editing");
+  document.getElementById("scheduleFormDrawer").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 function cancelEditSchedule(silent) {
@@ -1543,11 +1678,14 @@ function cancelEditSchedule(silent) {
   document.getElementById("schTitle").value = "";
   document.getElementById("schTime").value = "";
   document.getElementById("schPlace").value = "";
-  document.getElementById("schFormHeading").textContent = "약속 일정 등록";
-  document.getElementById("schSubmitBtn").textContent = "일정 추가";
+  document.getElementById("schFormHeading").textContent = "새 일정 등록";
+  document.getElementById("schSubmitBtn").textContent = "일정 저장";
   document.getElementById("schCancelEditBtn").classList.add("hidden");
-  document.getElementById("scheduleFormCard").classList.remove("card-editing");
-  if (!silent) showToast("일정 수정을 취소했습니다.");
+  document.getElementById("scheduleFormDrawer").classList.remove("editing");
+  if (!silent) {
+    toggleForm("schedule", false);
+    showToast("일정 수정을 취소했습니다.");
+  }
 }
 
 function deleteSchedule(id) {
@@ -1598,6 +1736,7 @@ function addMemo() {
   saveState();
   renderMemos();
   document.getElementById("voiceNoteInput").value = "";
+  toggleForm("memo", false);
   showToast("음성 메모를 저장했습니다.");
 
   syncToExternalStorages({
@@ -1682,6 +1821,7 @@ async function addFavorite(presetName, presetAddr, presetLat, presetLng) {
     document.getElementById("favCoordStatus").textContent = "";
     pendingFavLat = null;
     pendingFavLng = null;
+    toggleForm("address", false);
   }
   showToast(item.lat ? `정확 좌표와 함께 저장됨: ${item.name}` : `주소록에 저장됨: ${item.name}`);
 
@@ -1789,6 +1929,7 @@ function addSnap() {
   document.getElementById("snapGpsText").textContent = "";
   pendingPhotoDataUrl = "";
   pendingGps = "";
+  toggleForm("snap", false);
   showToast("주차 스냅을 저장했습니다.");
 
   syncToExternalStorages({
@@ -1823,6 +1964,7 @@ function addLog() {
   document.getElementById("logOdometer").value = "";
   document.getElementById("logCost").value = "";
   document.getElementById("logMemo").value = "";
+  toggleForm("log", false);
   showToast("내 차 장부에 기록했습니다.");
 
   syncToExternalStorages({
@@ -1895,6 +2037,19 @@ function exportLogsCsv() {
 }
 
 /* ========== 화면 렌더링 ========== */
+function renderBtStrip() {
+  const s = state.settings;
+  const dot = document.getElementById("btStatusDot");
+  const txt = document.getElementById("btStatusText");
+  dot.classList.toggle("on", !!s.btAuto);
+  if (s.btAuto) {
+    const kw = s.btKeyword ? ` (${s.btKeyword})` : "";
+    txt.textContent = `차량 블루투스 대기 중${kw}`;
+  } else {
+    txt.textContent = "블루투스 알림 꺼짐 · 눌러서 설정";
+  }
+}
+
 function renderSettings() {
   const s = state.settings;
   const setSeg = (onId, offId, val) => {
@@ -1913,6 +2068,7 @@ function renderSettings() {
     if (nativeName) s.localFolderName = nativeName;
   }
   document.getElementById("localFolderLabel").textContent = s.localFolderName ? `연결됨: ${s.localFolderName}` : "선택된 폴더 없음";
+  renderBtStrip();
 }
 
 function renderNaviButtons() {
@@ -1938,20 +2094,20 @@ function renderSchedules() {
   const next = getNextSchedule();
   const el = document.getElementById("scheduleList");
   if (!state.schedules.length) {
-    el.innerHTML = `<div class="hint">등록된 일정이 없습니다.</div>`;
+    el.innerHTML = `<div class="hint" style="padding:8px 2px;">등록된 일정이 없습니다. 위의 [말로 입력] 또는 [+ 추가]를 눌러 등록해 보세요.</div>`;
     return;
   }
   el.innerHTML = state.schedules.map((s) => {
     const isNext = next && next.id === s.id;
     return `
-      <div class="item">
+      <div class="item ${isNext ? "item-next" : ""}">
         <div>
           ${isNext ? `<span class="badge badge-next">다음 일정</span> ` : ""}
           <span class="badge">${esc(formatScheduleTime(s.time))}</span>
           ${s.lat && s.lng ? ` <span class="badge badge-gps">바로 길안내</span>` : ""}
         </div>
         <div class="row-between" style="margin-top:6px;">
-          <div class="item-title grow" style="margin-top:0;">${esc(s.title)}</div>
+          <div class="item-title grow">${esc(s.title)}</div>
           <button class="btn btn-sm btn-blue-soft" onclick="startEditSchedule(${s.id})">수정</button>
         </div>
         <div class="hint" style="margin-top:3px;">목적지: ${esc(s.place)}</div>
@@ -1967,7 +2123,7 @@ function renderSchedules() {
 function renderMemos() {
   const el = document.getElementById("memoList");
   if (!state.memos.length) {
-    el.innerHTML = `<div class="hint">저장된 음성 메모가 없습니다.</div>`;
+    el.innerHTML = `<div class="hint" style="padding:4px 2px;">저장된 음성 메모가 없습니다.</div>`;
     return;
   }
   el.innerHTML = state.memos.map((m) => `
@@ -1987,7 +2143,7 @@ function renderAddressTab() {
   const recents = state.recentPlaces.filter((r) => !q || r.address.toLowerCase().includes(q));
 
   document.getElementById("favList").innerHTML =
-    `<div style="font-size:13px; font-weight:700; color:var(--text-sub); margin-bottom:4px;">자주 가는 주소 (${favs.length})</div>` +
+    `<div style="font-size:12.5px; font-weight:700; color:var(--text-sub); margin-bottom:4px;">자주 가는 주소 (${favs.length})</div>` +
     (favs.length ? favs.map((f) => `
       <div class="item">
         <div>
@@ -2004,7 +2160,7 @@ function renderAddressTab() {
       </div>`).join("") : `<div class="hint">저장된 주소가 없습니다.</div>`);
 
   document.getElementById("recentList").innerHTML =
-    `<div style="font-size:13px; font-weight:700; color:var(--text-sub); margin-bottom:4px;">최근 출발 기록 (${recents.length})</div>` +
+    `<div style="font-size:12.5px; font-weight:700; color:var(--text-sub); margin-bottom:4px;">최근 출발 기록 (${recents.length})</div>` +
     (recents.length ? recents.map((r) => `
       <div class="item">
         <div>
@@ -2021,10 +2177,10 @@ function renderAddressTab() {
 }
 
 function renderSnaps() {
-  document.getElementById("snapCountBadge").textContent = `${state.snaps.length} / ${MAX_SNAPS}장`;
+  document.getElementById("snapCountBadge").textContent = `${state.snaps.length} / ${MAX_SNAPS}`;
   const el = document.getElementById("snapList");
   if (!state.snaps.length) {
-    el.innerHTML = `<div class="hint">저장된 주차 스냅이 없습니다.</div>`;
+    el.innerHTML = `<div class="hint" style="padding:6px 2px;">저장된 주차 스냅이 없습니다. 위의 [+ 스냅 기록]을 눌러 남겨 보세요.</div>`;
     return;
   }
   el.innerHTML = state.snaps.map((s) => `
@@ -2045,10 +2201,10 @@ function renderSnaps() {
 
 function renderLogs() {
   const totalCost = state.logs.reduce((sum, l) => sum + Number(l.cost || 0), 0);
-  document.getElementById("logSummary").innerHTML = `<span>총 ${state.logs.length}건</span><span style="color:var(--primary);">${totalCost.toLocaleString()}원</span>`;
+  document.getElementById("logSummary").innerHTML = `<span>총 ${state.logs.length}건</span><span style="color:var(--primary);">누적 ${totalCost.toLocaleString()}원</span>`;
   const el = document.getElementById("logList");
   if (!state.logs.length) {
-    el.innerHTML = `<div class="hint">기록된 장부 내역이 없습니다.</div>`;
+    el.innerHTML = `<div class="hint" style="padding:4px 2px;">기록된 장부 내역이 없습니다.</div>`;
     return;
   }
   el.innerHTML = state.logs.map((l) => `
