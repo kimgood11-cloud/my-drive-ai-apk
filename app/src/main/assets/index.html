@@ -1028,6 +1028,7 @@
 
 <script>
 const STORAGE_KEY = "my_personal_drive_ai_v1";
+const GEOCODE_CACHE_KEY = "my_personal_drive_ai_geocache_v1";
 const MAX_SNAPS = 20;
 const MAX_PINNED = 5;
 let pendingPhotoDataUrl = "";
@@ -1038,6 +1039,7 @@ let editingScheduleId = null;
 let isSettingsOpen = false;
 let isMainFavExpanded = false;
 let isTabFavExpanded = false;
+let geocodeCache = loadGeocodeCache();
 
 const defaultState = {
   schedules: [],
@@ -1059,6 +1061,25 @@ const defaultState = {
 };
 
 let state = loadState();
+
+function loadGeocodeCache() {
+  try {
+    const raw = localStorage.getItem(GEOCODE_CACHE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveGeocodeCache() {
+  try {
+    const keys = Object.keys(geocodeCache);
+    if (keys.length > 150) {
+      keys.slice(0, keys.length - 150).forEach((k) => delete geocodeCache[k]);
+    }
+    localStorage.setItem(GEOCODE_CACHE_KEY, JSON.stringify(geocodeCache));
+  } catch (e) {}
+}
 
 function loadState() {
   try {
@@ -1094,11 +1115,20 @@ function esc(s) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
+// HTML 인라인 onclick="fn('${escJs(val)}')" 내부에서 특수문자(큰따옴표, 작은따옴표, 줄바꿈 등)로 인해 버튼이 먹통이 되지 않도록 안전하게 이스케이프
 function escJs(s) {
-  return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, " ");
+  return String(s || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'")
+    .replace(/"/g, "&quot;")
+    .replace(/\r/g, " ")
+    .replace(/\n/g, " ")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function pad2(n) { return String(n).padStart(2, "0"); }
@@ -1273,10 +1303,13 @@ function parseKoreanScheduleVoice(rawText) {
   return { title, timeIso, place };
 }
 
-/* ========== 무료 좌표 변환 ========== */
+/* ========== 무료 좌표 변환 (로컬 캐시 포함) ========== */
 async function geocodePlaces(query) {
   const q = String(query || "").trim();
   if (!q) return [];
+  if (Array.isArray(geocodeCache[q]) && geocodeCache[q].length > 0) {
+    return geocodeCache[q];
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3000);
   try {
@@ -1286,12 +1319,17 @@ async function geocodePlaces(query) {
     if (!res.ok) return [];
     const list = await res.json();
     if (!Array.isArray(list)) return [];
-    return list.map((item) => ({
+    const mapped = list.map((item) => ({
       lat: Number(item.lat),
       lng: Number(item.lon),
       name: item.name || q,
       display: item.display_name || q
     })).filter((x) => !isNaN(x.lat) && !isNaN(x.lng));
+    if (mapped.length > 0) {
+      geocodeCache[q] = mapped;
+      saveGeocodeCache();
+    }
+    return mapped;
   } catch (e) {
     clearTimeout(timer);
     return [];
@@ -1715,15 +1753,27 @@ async function saveScheduleForm() {
   const targetPlace = place || title;
   let lat = null, lng = null;
 
+  // 수정 중이고 목적지 텍스트가 동일하며 기존 좌표가 있으면 유지
+  const existingItem = editingScheduleId !== null
+    ? state.schedules.find((s) => s.id === editingScheduleId)
+    : null;
+
   const matchedFav = state.favorites.find((f) => f.name === targetPlace || f.address === targetPlace);
   if (matchedFav && matchedFav.lat && matchedFav.lng) {
     lat = matchedFav.lat;
     lng = matchedFav.lng;
+  } else if (existingItem && existingItem.place === targetPlace && existingItem.lat && existingItem.lng) {
+    lat = existingItem.lat;
+    lng = existingItem.lng;
   } else {
     const cands = await geocodePlaces(targetPlace);
     if (cands.length) {
       lat = cands[0].lat;
       lng = cands[0].lng;
+    } else if (existingItem && existingItem.lat && existingItem.lng) {
+      // 오프라인/통신 불안정 시 기존 좌표 보존
+      lat = existingItem.lat;
+      lng = existingItem.lng;
     }
   }
 
