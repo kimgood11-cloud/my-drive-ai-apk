@@ -190,9 +190,23 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         private const val PREF_NAME = "drive_ai_prefs"
         private const val KEY_FOLDER_URI = "saved_folder_uri"
         private const val CHANNEL_ID = "drive_ai_bt_channel"
+        private const val TRUSTED_HOST = "kimgood11-cloud.github.io"
         private const val LIVE_BASE_URL =
             "https://kimgood11-cloud.github.io/my-drive-ai-apk/app/src/main/assets/index.html"
         private const val LOCAL_FALLBACK_URL = "file:///android_asset/index.html"
+    }
+
+    // 허용된 출처(본인 GitHub Pages 또는 로컬 에셋)인지 검증하는 보안 함수
+    private fun isTrustedOriginUrl(urlStr: String?): Boolean {
+        if (urlStr.isNullOrBlank()) return false
+        if (urlStr.startsWith("file:///android_asset/")) return true
+        return try {
+            val uri = Uri.parse(urlStr)
+            uri.scheme.equals("https", ignoreCase = true) &&
+                uri.host.equals(TRUSTED_HOST, ignoreCase = true)
+        } catch (_: Exception) {
+            false
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -213,9 +227,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             databaseEnabled = true
             allowFileAccess = true
             allowContentAccess = true
-            javaScriptCanOpenWindowsAutomatically = true
+            javaScriptCanOpenWindowsAutomatically = false
             cacheMode = WebSettings.LOAD_NO_CACHE
-            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             setGeolocationEnabled(true)
         }
 
@@ -228,12 +242,27 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             ): Boolean {
                 val uri = request?.url ?: return false
                 val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return false
-                if (scheme == "http" || scheme == "https" || scheme == "file") {
+                if (scheme == "file") {
                     return false
+                }
+                if (scheme == "http" || scheme == "https") {
+                    // 허용된 본인 GitHub Pages 도메인만 WebView 내부에서 열고, 그 외 외부 URL은 외부 브라우저로 분리
+                    if (isTrustedOriginUrl(uri.toString())) {
+                        return false
+                    }
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    } catch (_: Exception) {
+                    }
+                    return true
                 }
                 try {
                     val intent = if (scheme == "intent") {
-                        Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
+                        Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME).apply {
+                            addCategory(Intent.CATEGORY_BROWSABLE)
+                            component = null
+                            selector = null
+                        }
                     } else {
                         Intent(Intent.ACTION_VIEW, uri)
                     }
@@ -277,7 +306,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 origin: String?,
                 callback: GeolocationPermissions.Callback?
             ) {
-                callback?.invoke(origin, true, false)
+                val allow = origin != null && (
+                    origin.startsWith("file://") ||
+                        origin.equals("https://$TRUSTED_HOST", ignoreCase = true) ||
+                        origin.startsWith("https://$TRUSTED_HOST/", ignoreCase = true)
+                    )
+                callback?.invoke(origin, allow, false)
             }
 
             override fun onShowFileChooser(
@@ -398,6 +432,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.CAMERA
         )
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            permissions.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permissions.add(Manifest.permission.BLUETOOTH_CONNECT)
         }
@@ -573,6 +610,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         @JavascriptInterface
         fun captureSnapPhoto() {
             runOnUiThread {
+                if (!isTrustedOriginUrl(webView.url)) return@runOnUiThread
                 if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA)
                     == PackageManager.PERMISSION_GRANTED
                 ) {
@@ -607,6 +645,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         fun speak(text: String) {
             if (text.isBlank()) return
             runOnUiThread {
+                if (!isTrustedOriginUrl(webView.url)) return@runOnUiThread
                 tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "drive_ai_tts")
             }
         }
@@ -615,6 +654,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         fun startSpeech(target: String) {
             pendingSpeechTarget = target.ifBlank { "memo" }
             runOnUiThread {
+                if (!isTrustedOriginUrl(webView.url)) return@runOnUiThread
                 try {
                     val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                         putExtra(
@@ -642,6 +682,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         @JavascriptInterface
         fun pickLocalFolder() {
             runOnUiThread {
+                if (!isTrustedOriginUrl(webView.url)) return@runOnUiThread
                 try {
                     val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
                         addFlags(
@@ -671,7 +712,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         @JavascriptInterface
         fun saveTextToLocalFolder(filename: String, content: String, mimeType: String): Boolean {
-            val safeName = filename.ifBlank { "my_drive_record.txt" }
+            val safeName = filename.ifBlank { "my_drive_record.txt" }.replace(Regex("[\\\\/:*?\"<>|]"), "_")
             val safeMime = mimeType.ifBlank { "text/plain" }
             return writeBytesToPickedFolder(safeName, safeMime, content.toByteArray(Charsets.UTF_8))
         }
@@ -679,7 +720,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         @JavascriptInterface
         fun saveBase64ImageToLocalFolder(filename: String, base64Data: String): Boolean {
             if (base64Data.isBlank()) return false
-            val safeName = filename.ifBlank { "snap_${System.currentTimeMillis()}.jpg" }
+            val safeName = filename.ifBlank { "snap_${System.currentTimeMillis()}.jpg" }.replace(Regex("[\\\\/:*?\"<>|]"), "_")
             return try {
                 val bytes = Base64.decode(base64Data, Base64.DEFAULT)
                 writeBytesToPickedFolder(safeName, "image/jpeg", bytes)
@@ -691,8 +732,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         @JavascriptInterface
         fun saveFile(filename: String, content: String, mimeType: String) {
             runOnUiThread {
+                if (!isTrustedOriginUrl(webView.url)) return@runOnUiThread
                 try {
-                    val safeName = filename.ifBlank { "my_drive_backup.json" }
+                    val safeName = filename.ifBlank { "my_drive_backup.json" }.replace(Regex("[\\\\/:*?\"<>|]"), "_")
                     val safeMime = mimeType.ifBlank { "application/json" }
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -762,6 +804,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             val naviName = prefs.getString("navi_name", "네이버 길찾기") ?: "네이버 길찾기"
 
             runOnUiThread {
+                if (!isTrustedOriginUrl(webView.url)) return@runOnUiThread
                 showBluetoothNotification(title, place, naviName, "")
                 Toast.makeText(
                     this@MainActivity,
