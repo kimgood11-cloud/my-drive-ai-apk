@@ -612,6 +612,11 @@
       color: #7dd3fc;
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
+    .badge-kakao {
+      background: rgba(250, 204, 21, 0.2);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
     .item-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
 
     .snap-img {
@@ -683,14 +688,15 @@
       text-align: left;
       background: var(--surface-soft);
       border: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 3px solid #ff3838;
       border-radius: 11px;
       padding: 10px 12px;
       margin-top: 6px;
       cursor: pointer;
     }
     .cand-btn:active { background: var(--coral-tint); border-color: var(--coral); }
-    .cand-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
-    .cand-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .cand-name { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .cand-sub { font-size: 11.5px; color: var(--text-sub); margin-top: 2px; }
 
     .modal-bg {
       display: none;
@@ -775,6 +781,22 @@
     <div class="settings-top">
       <h2>설정 및 백업 관리</h2>
       <button class="btn btn-sm" onclick="toggleSettings()">닫기</button>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px;">
+        <div class="card-title">카카오맵 업체·시설명 정밀 검색</div>
+        <span class="badge badge-kakao" id="kakaoKeyStatusBadge">미설정</span>
+      </div>
+      <div class="stack">
+        <div class="row">
+          <input id="kakaoApiKeyInput" class="grow" placeholder="카카오 REST API 키 붙여넣기 (선택)" oninput="saveKakaoApiKey()" />
+          <button class="btn btn-sm btn-soft" onclick="testKakaoSearch()">검색 테스트</button>
+        </div>
+        <div class="hint">
+          카카오 REST API 키가 기본 탑재되어 있어 전국 모든 <b>업체명·병원·식당·건물명</b>의 정확한 좌표를 즉시 찾아 바로 길안내를 시작합니다.
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -886,7 +908,7 @@
       </div>
       <div id="pinnedArea"></div>
       <div class="row">
-        <input id="quickDestInput" class="grow" placeholder="목적지 입력 또는 음성 검색" />
+        <input id="quickDestInput" class="grow" placeholder="업체명·시설명·주소 입력 또는 음성 검색" />
         <button class="btn-mic" onclick="startVoice('quick')" aria-label="목적지 음성 입력">
           <svg class="ico"><use href="#ico-mic"></use></svg>
         </button>
@@ -919,7 +941,7 @@
             <div class="field-label">약속 날짜 · 시간</div>
             <input id="schTime" type="datetime-local" />
 
-            <div class="field-label">길찾기 목적지 (지역 + 장소명 또는 주소)</div>
+            <div class="field-label">길찾기 목적지 (지역 + 업체명·시설명 또는 주소)</div>
             <div class="row">
               <input id="schPlace" class="grow" placeholder="예: 부천 속편한내과" />
               <button class="btn-mic" onclick="startVoice('schPlace')" aria-label="일정 목적지 음성 입력">
@@ -983,13 +1005,13 @@
               </button>
             </div>
             <div class="row">
-              <input id="favAddr" class="grow" placeholder="주소 또는 장소명" />
+              <input id="favAddr" class="grow" placeholder="업체명·시설명 또는 주소" />
               <button class="btn-mic" onclick="startVoice('favAddr')" aria-label="주소 음성 입력">
                 <svg class="ico"><use href="#ico-mic"></use></svg>
               </button>
             </div>
             <div class="row-wrap">
-              <button class="btn btn-sm btn-soft" onclick="findFavCoordByText()">주소로 좌표 찾기</button>
+              <button class="btn btn-sm btn-soft" onclick="findFavCoordByText()">업체명/주소로 좌표 찾기</button>
               <button class="btn btn-sm" onclick="captureFavGps()">현재 GPS 좌표</button>
               <span id="favCoordStatus" class="hint"></span>
             </div>
@@ -1130,16 +1152,20 @@
     <div id="confirmModalTitle" style="font-size:16px; font-weight:700; margin-bottom:8px;">출발 전 목적지 확인</div>
     <div id="confirmModalText" style="margin-bottom:12px; color:var(--text-sub); font-size:13.5px;"></div>
     <div id="confirmCandidates" style="margin-bottom:14px;"></div>
-    <div class="row" style="justify-content:flex-end;">
+    <div class="row-wrap" style="justify-content:flex-end;">
       <button class="btn" onclick="closeConfirmModal()">취소</button>
+      <button class="btn btn-soft hidden" id="confirmDirectSearchBtn">내비 앱 직접 검색</button>
       <button class="btn btn-coral" id="confirmGoBtn">길안내 시작</button>
     </div>
   </div>
 </div>
 
 <script>
+// [선택] 다른 사람들과 함께 앱을 쓸 때 설정창 입력조차 생략하고 싶다면, 발급받은 카카오 REST API 키를 아래 따옴표 안에 넣어 배포할 수 있습니다.
+const DEFAULT_KAKAO_REST_API_KEY = "9405a4ef3f5b4f1b5af8bf07c8e38d3d";
+
 const STORAGE_KEY = "my_personal_drive_ai_v1";
-const GEOCODE_CACHE_KEY = "my_personal_drive_ai_geocache_v1";
+const GEOCODE_CACHE_KEY = "my_personal_drive_ai_geocache_v2";
 const MAX_SNAPS = 20;
 const MAX_PINNED = 5;
 let pendingPhotoDataUrl = "";
@@ -1164,6 +1190,7 @@ const defaultState = {
     btAuto: false,
     btKeyword: "",
     confirmBeforeNavi: true,
+    kakaoApiKey: "",
     gdriveEnabled: false,
     gdriveUrl: "",
     localFolderEnabled: false,
@@ -1172,6 +1199,10 @@ const defaultState = {
 };
 
 let state = loadState();
+
+function getActiveKakaoApiKey() {
+  return String((state.settings && state.settings.kakaoApiKey) || DEFAULT_KAKAO_REST_API_KEY || "").trim();
+}
 
 function loadGeocodeCache() {
   try {
@@ -1414,13 +1445,107 @@ function parseKoreanScheduleVoice(rawText) {
   return { title, timeIso, place };
 }
 
-/* ========== 무료 좌표 변환 (로컬 캐시 포함) ========== */
-async function geocodePlaces(query) {
+/* ========== 복합 하이브리드 좌표 검색 (카카오 로컬 API 1순위 + 도로명 주소 폴백) ========== */
+function looksLikeAddressQuery(q) {
+  return /(\d+\s*번길|\d+-\d+|대로\s*\d+|로\s*\d+|길\s*\d+|[시군구]\s+\S+[동읍면리](\s+\d+)?)/.test(q);
+}
+
+async function searchKakaoPlaces(query, apiKey) {
+  const results = [];
+  const headers = { Authorization: `KakaoAK ${apiKey}` };
+
+  // 1) 카카오 키워드 검색 (전국 모든 업체명·병원·식당·시설명·장소명)
+  const controller1 = new AbortController();
+  const timer1 = setTimeout(() => controller1.abort(), 3000);
+  try {
+    const kwUrl = `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(query)}&size=5`;
+    const res = await fetch(kwUrl, { headers, signal: controller1.signal });
+    clearTimeout(timer1);
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.documents)) {
+        data.documents.forEach((doc) => {
+          const lat = Number(doc.y);
+          const lng = Number(doc.x);
+          if (!isNaN(lat) && !isNaN(lng)) {
+            const addr = doc.road_address_name || doc.address_name || "";
+            const cat = doc.category_group_name ? ` · ${doc.category_group_name}` : "";
+            results.push({
+              lat,
+              lng,
+              name: doc.place_name || query,
+              display: `${addr}${cat}`.trim() || query,
+              source: "kakao"
+            });
+          }
+        });
+      }
+    }
+  } catch (e) {
+    clearTimeout(timer1);
+  }
+
+  if (results.length > 0) return results;
+
+  // 2) 카카오 주소 검색 (지번/도로명 주소만 입력했을 때)
+  const controller2 = new AbortController();
+  const timer2 = setTimeout(() => controller2.abort(), 3000);
+  try {
+    const addrUrl = `https://dapi.kakao.com/v2/local/search/address.json?query=${encodeURIComponent(query)}&size=5`;
+    const res2 = await fetch(addrUrl, { headers, signal: controller2.signal });
+    clearTimeout(timer2);
+    if (res2.ok) {
+      const data2 = await res2.json();
+      if (Array.isArray(data2.documents)) {
+        data2.documents.forEach((doc) => {
+          const lat = Number(doc.y);
+          const lng = Number(doc.x);
+          if (!isNaN(lat) && !isNaN(lng)) {
+            results.push({
+              lat,
+              lng,
+              name: (doc.road_address && doc.road_address.building_name) || doc.address_name || query,
+              display: doc.address_name || query,
+              source: "kakao"
+            });
+          }
+        });
+      }
+    }
+  } catch (e) {
+    clearTimeout(timer2);
+  }
+
+  return results;
+}
+
+async function geocodePlaces(query, opts = {}) {
   const q = String(query || "").trim();
   if (!q) return [];
-  if (Array.isArray(geocodeCache[q]) && geocodeCache[q].length > 0) {
-    return geocodeCache[q];
+  const kakaoKey = getActiveKakaoApiKey();
+  const cacheKey = `${kakaoKey ? "K:" : "N:"}${q}`;
+
+  if (Array.isArray(geocodeCache[cacheKey]) && geocodeCache[cacheKey].length > 0) {
+    return geocodeCache[cacheKey];
   }
+
+  // 1순위: 카카오 REST API 키가 있으면 카카오맵 엔진으로 업체명·시설명·주소 정밀 검색
+  if (kakaoKey) {
+    const kakaoList = await searchKakaoPlaces(q, kakaoKey);
+    if (kakaoList.length > 0) {
+      geocodeCache[cacheKey] = kakaoList;
+      saveGeocodeCache();
+      return kakaoList;
+    }
+  }
+
+  // 2순위: 카카오 키가 없을 때, 일반 업체명(예: '속편한내과')을 해외 지도(Nominatim)에서 어설프게 찾으면 엉뚱한 곳이 나오므로
+  // 주소 형태(도로명/번지/동)이거나 사용자가 명시적으로 좌표 찾기를 누른 경우에만 Nominatim을 호출하고,
+  // 일반 업체명은 선택한 내비 앱(네이버/카카오/티맵)의 자체 검색으로 즉시 넘어가도록 빈 배열 반환
+  if (!kakaoKey && !opts.forceNominatim && !looksLikeAddressQuery(q)) {
+    return [];
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3000);
   try {
@@ -1434,10 +1559,11 @@ async function geocodePlaces(query) {
       lat: Number(item.lat),
       lng: Number(item.lon),
       name: item.name || q,
-      display: item.display_name || q
+      display: item.display_name || q,
+      source: "nominatim"
     })).filter((x) => !isNaN(x.lat) && !isNaN(x.lng));
     if (mapped.length > 0) {
-      geocodeCache[q] = mapped;
+      geocodeCache[cacheKey] = mapped;
       saveGeocodeCache();
     }
     return mapped;
@@ -1520,6 +1646,52 @@ window.onBluetoothAlertOpened = function () {
 function setConfirmBeforeNavi(v) { state.settings.confirmBeforeNavi = v; saveState(); renderSettings(); }
 function setBtAuto(v) { state.settings.btAuto = v; saveState(); renderSettings(); showToast(v ? "차량 블루투스 자동 알림을 켰습니다." : "차량 블루투스 자동 알림을 껐습니다."); }
 function saveBtKeyword() { state.settings.btKeyword = document.getElementById("btKeywordInput").value.trim(); saveState(); renderBtStrip(); }
+function saveKakaoApiKey() {
+  state.settings.kakaoApiKey = document.getElementById("kakaoApiKeyInput").value.trim();
+  saveState();
+  renderKakaoKeyStatus();
+}
+function renderKakaoKeyStatus() {
+  const badge = document.getElementById("kakaoKeyStatusBadge");
+  if (!badge) return;
+  const activeKey = getActiveKakaoApiKey();
+  if (activeKey) {
+    badge.textContent = "카카오맵 연동됨";
+    badge.className = "badge";
+  } else {
+    badge.textContent = "내비 직접검색 모드";
+    badge.className = "badge badge-kakao";
+  }
+}
+async function testKakaoSearch() {
+  saveKakaoApiKey();
+  const key = getActiveKakaoApiKey();
+  if (!key) {
+    return showToast("먼저 카카오 REST API 키를 입력해 주세요.");
+  }
+  showToast("카카오맵 업체명 검색 테스트 중...");
+  try {
+    const res = await fetch(`https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent("서울역")}&size=1`, {
+      headers: { Authorization: `KakaoAK ${key}` }
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      if (errText.includes("OPEN_MAP_AND_LOCAL")) {
+        return showToast("카카오 개발자 사이트 좌측 메뉴 [카카오맵] -> [사용 설정]을 ON(활성화)으로 켜주세요!");
+      }
+      return showToast("키 확인 필요: 카카오 REST API 키를 확인해 주세요.");
+    }
+    const data = await res.json();
+    if (Array.isArray(data.documents) && data.documents.length > 0) {
+      const d = data.documents[0];
+      showToast(`정상 작동 확인! (${d.place_name} · ${Number(d.y).toFixed(4)}, ${Number(d.x).toFixed(4)})`);
+    } else {
+      showToast("응답은 정상이나 검색 결과가 없습니다.");
+    }
+  } catch (e) {
+    showToast("네트워크 연결을 확인해 주세요.");
+  }
+}
 function setGdriveEnabled(v) { state.settings.gdriveEnabled = v; saveState(); renderSettings(); }
 function saveGdriveUrl() { state.settings.gdriveUrl = document.getElementById("gdriveUrlInput").value.trim(); saveState(); }
 function setLocalFolderEnabled(v) { state.settings.localFolderEnabled = v; saveState(); renderSettings(); }
@@ -1642,8 +1814,12 @@ async function restoreFromGdrive() {
     }
     const imported = JSON.parse(data.backupJson);
     const keepUrl = state.settings.gdriveUrl;
+    const keepKakaoKey = state.settings.kakaoApiKey;
     state = Object.assign(JSON.parse(JSON.stringify(defaultState)), imported);
-    state.settings = Object.assign({}, defaultState.settings, imported.settings || {}, { gdriveUrl: keepUrl });
+    state.settings = Object.assign({}, defaultState.settings, imported.settings || {}, {
+      gdriveUrl: keepUrl,
+      kakaoApiKey: (imported.settings && imported.settings.kakaoApiKey) || keepKakaoKey || ""
+    });
     saveState();
     renderAll();
     showToast("구글 드라이브 최신 백업으로 복원했습니다.");
@@ -1685,19 +1861,21 @@ async function requestNavi(dest, lat, lng) {
     return;
   }
 
-  showToast("정확한 1곳 좌표를 확인하는 중...");
+  const kakaoKey = getActiveKakaoApiKey();
+  showToast(kakaoKey ? "카카오맵에서 업체·시설 좌표를 찾는 중..." : "목적지 정보를 확인하는 중...");
   const candidates = await geocodePlaces(dest);
 
   if (candidates.length === 1) {
     const c = candidates[0];
     if (state.settings.confirmBeforeNavi) {
-      openConfirmModal(dest, c.lat, c.lng, []);
+      openConfirmModal(c.name || dest, c.lat, c.lng, []);
     } else {
-      launchNavi(dest, c.lat, c.lng);
+      launchNavi(c.name || dest, c.lat, c.lng);
     }
   } else if (candidates.length > 1) {
     openConfirmModal(dest, candidates[0].lat, candidates[0].lng, candidates);
   } else {
+    // 좌표 후보가 없으면 해외 지도에서 헤매지 않고 바로 선택한 내비 앱(네이버/카카오/티맵)의 자체 검색창으로 연결
     if (state.settings.confirmBeforeNavi) {
       openConfirmModal(dest, null, null, []);
     } else {
@@ -1711,29 +1889,42 @@ function openConfirmModal(dest, lat, lng, candidates) {
   const textEl = document.getElementById("confirmModalText");
   const candEl = document.getElementById("confirmCandidates");
   const goBtn = document.getElementById("confirmGoBtn");
+  const directBtn = document.getElementById("confirmDirectSearchBtn");
 
   const hasCoord = typeof lat === "number" && typeof lng === "number" && !isNaN(lat) && !isNaN(lng);
+  const naviName = naviLabel(state.settings.navi);
 
   if (candidates && candidates.length > 1) {
-    titleEl.textContent = "정확한 목적지 1곳 선택";
-    textEl.innerHTML = `<b>${esc(dest)}</b> 검색 결과 중 이동할 곳을 선택하면 <b>${esc(naviLabel(state.settings.navi))}</b> 바로 길안내를 시작합니다.`;
+    titleEl.textContent = "정확한 업체 · 목적지 1곳 선택";
+    textEl.innerHTML = `<b>${esc(dest)}</b> 검색 결과 중 이동할 곳을 터치하면 <b>${esc(naviName)}</b> 바로 길안내를 시작합니다.`;
     candEl.innerHTML = candidates.map((c) => `
-      <button class="cand-btn" onclick="selectCandidateAndGo('${escJs(dest)}', ${c.lat}, ${c.lng})">
+      <button class="cand-btn" onclick="selectCandidateAndGo('${escJs(c.name || dest)}', ${c.lat}, ${c.lng})">
         <div class="cand-name">${esc(c.name)}</div>
         <div class="cand-sub">${esc(c.display)}</div>
       </button>
     `).join("");
-    goBtn.textContent = "일반 검색으로 열기";
+    directBtn.classList.add("hidden");
+    goBtn.textContent = `${naviName}에서 직접 검색`;
     goBtn.onclick = () => { closeConfirmModal(); launchNavi(dest, null, null); };
   } else {
     titleEl.textContent = "출발 전 목적지 확인";
     const modeMsg = hasCoord
-      ? `<span class="badge badge-gps">바로 길안내</span><br/>`
-      : `<span class="badge">이름 검색</span><br/>`;
-    textEl.innerHTML = `${modeMsg}<b>${esc(dest)}</b>(으)로 <b>${esc(naviLabel(state.settings.navi))}</b> 안내를 시작할까요?`;
+      ? `<span class="badge badge-gps">정확 좌표 길안내</span><br/>`
+      : `<span class="badge badge-kakao">${esc(naviName)} 자체 검색</span><br/>`;
+    textEl.innerHTML = `${modeMsg}<b>${esc(dest)}</b>(으)로 <b>${esc(naviName)}</b> 안내를 시작할까요?`;
     candEl.innerHTML = "";
-    goBtn.textContent = "길안내 시작";
-    goBtn.onclick = () => { closeConfirmModal(); launchNavi(dest, lat, lng); };
+
+    if (hasCoord) {
+      directBtn.classList.remove("hidden");
+      directBtn.textContent = "내비 앱에서 이름 검색";
+      directBtn.onclick = () => { closeConfirmModal(); launchNavi(dest, null, null); };
+      goBtn.textContent = "바로 길안내 시작";
+      goBtn.onclick = () => { closeConfirmModal(); launchNavi(dest, lat, lng); };
+    } else {
+      directBtn.classList.add("hidden");
+      goBtn.textContent = `${naviName} 검색 열기`;
+      goBtn.onclick = () => { closeConfirmModal(); launchNavi(dest, null, null); };
+    }
   }
 
   document.getElementById("confirmModal").classList.add("open");
@@ -1878,11 +2069,14 @@ async function saveScheduleForm() {
     lng = existingItem.lng;
   } else {
     const cands = await geocodePlaces(targetPlace);
-    if (cands.length) {
+    if (cands.length === 1) {
       lat = cands[0].lat;
       lng = cands[0].lng;
+    } else if (cands.length > 1) {
+      // 후보가 여러 곳일 때는 출발 시 사용자가 정확한 지점을 선택할 수 있도록 null로 두거나, 기존 좌표 유지
+      lat = null;
+      lng = null;
     } else if (existingItem && existingItem.lat && existingItem.lng) {
-      // 오프라인/통신 불안정 시 기존 좌표 보존
       lat = existingItem.lat;
       lng = existingItem.lng;
     }
@@ -2033,16 +2227,16 @@ function deleteMemo(id) {
 /* ========== ② 주소록 & 정확 좌표 고정 ========== */
 async function findFavCoordByText() {
   const addr = document.getElementById("favAddr").value.trim() || document.getElementById("favName").value.trim();
-  if (!addr) return showToast("먼저 주소나 장소명을 입력해 주세요.");
+  if (!addr) return showToast("먼저 업체명이나 주소를 입력해 주세요.");
   document.getElementById("favCoordStatus").textContent = "좌표 찾는 중...";
-  const list = await geocodePlaces(addr);
+  const list = await geocodePlaces(addr, { forceNominatim: true });
   if (!list.length) {
-    document.getElementById("favCoordStatus").textContent = "좌표를 찾지 못했습니다. (현재 GPS 사용 가능)";
+    document.getElementById("favCoordStatus").textContent = "좌표를 찾지 못했습니다. (카카오 개발자 사이트에서 [카카오맵] 사용 설정을 ON으로 켜주세요)";
     return;
   }
   pendingFavLat = list[0].lat;
   pendingFavLng = list[0].lng;
-  document.getElementById("favCoordStatus").textContent = `좌표 고정됨 (${pendingFavLat.toFixed(4)}, ${pendingFavLng.toFixed(4)})`;
+  document.getElementById("favCoordStatus").textContent = `좌표 고정됨: ${list[0].name} (${pendingFavLat.toFixed(4)}, ${pendingFavLng.toFixed(4)})`;
   showToast("정확 좌표가 확인되었습니다. [주소록에 저장]을 누르세요.");
 }
 
@@ -2073,7 +2267,7 @@ async function addFavorite(presetName, presetAddr, presetLat, presetLng) {
 
   if (!lat || !lng) {
     const cands = await geocodePlaces(address);
-    if (cands.length) {
+    if (cands.length === 1) {
       lat = cands[0].lat;
       lng = cands[0].lng;
     }
@@ -2313,8 +2507,12 @@ function importBackupJson(ev) {
   reader.onload = () => {
     try {
       const parsed = JSON.parse(reader.result);
+      const keepKakaoKey = state.settings.kakaoApiKey;
       state = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
       state.settings = Object.assign({}, defaultState.settings, parsed.settings || {});
+      if (!state.settings.kakaoApiKey && keepKakaoKey) {
+        state.settings.kakaoApiKey = keepKakaoKey;
+      }
       saveState();
       renderAll();
       showToast("백업 파일에서 데이터를 복원했습니다.");
@@ -2369,6 +2567,8 @@ function renderSettings() {
   setSeg("gdOnBtn", "gdOffBtn", s.gdriveEnabled);
   setSeg("lfOnBtn", "lfOffBtn", s.localFolderEnabled);
 
+  document.getElementById("kakaoApiKeyInput").value = s.kakaoApiKey || "";
+  renderKakaoKeyStatus();
   document.getElementById("btKeywordInput").value = s.btKeyword || "";
   document.getElementById("gdriveUrlInput").value = s.gdriveUrl || "";
   if (window.AndroidBridge && AndroidBridge.getLocalFolderName) {
