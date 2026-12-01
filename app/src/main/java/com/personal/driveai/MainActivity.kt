@@ -22,6 +22,7 @@ import android.os.Environment
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.provider.CalendarContract
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.speech.RecognizerIntent
@@ -42,11 +43,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
@@ -59,6 +64,25 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var btReceiverRegistered: Boolean = false
     private var lastAlertDeviceAddress: String = ""
     private var lastAlertTimeMs: Long = 0L
+    private var pendingCalendarSyncDays: Int = 14
+    private var pendingCalendarExcludeHolidays: Boolean = true
+
+    // 캘린더 읽기 권한 요청 런처 (기기 내 구글 캘린더 포함 로컬 동기화)
+    private val calendarPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            fetchDeviceCalendarEventsAndNotify(pendingCalendarSyncDays, pendingCalendarExcludeHolidays)
+        } else {
+            Toast.makeText(this, "캘린더 일정을 불러오려면 캘린더 읽기 권한이 필요합니다.", Toast.LENGTH_SHORT).show()
+            webView.post {
+                webView.evaluateJavascript(
+                    "if(window.onNativeCalendarPermissionDenied){window.onNativeCalendarPermissionDenied();}",
+                    null
+                )
+            }
+        }
+    }
 
     // 카메라 권한 요청 런처
     private val cameraPermissionLauncher = registerForActivityResult(
@@ -171,8 +195,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
             showBluetoothNotification(title, place, naviName, deviceName)
 
-            val speechMsg = if (place.isNotBlank()) {
+            val speechMsg = if (title.isNotBlank() && place.isNotBlank()) {
                 "차량 블루투스가 연결되었습니다. 다음 일정은 $title, 목적지는 $place 입니다. $naviName 로 출발할 수 있습니다."
+            } else if (title.isNotBlank()) {
+                "차량 블루투스가 연결되었습니다. 다음 일정은 $title 입니다. 목적지가 지정되지 않았습니다."
             } else {
                 "차량 블루투스가 연결되었습니다. 등록된 다음 일정이 없습니다."
             }
@@ -478,8 +504,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val pendingIntent = PendingIntent.getActivity(this, 0, openIntent, pendingFlags)
 
         val btPrefix = if (deviceName.isNotBlank()) "[$deviceName 연결됨] " else ""
-        val contentText = if (place.isNotBlank()) {
+        val contentText = if (title.isNotBlank() && place.isNotBlank()) {
             "${btPrefix}다음 일정: $title ($place) · $naviName 준비됨"
+        } else if (title.isNotBlank()) {
+            "${btPrefix}다음 일정: $title (목적지 미지정)"
         } else {
             "${btPrefix}등록된 일정이 없습니다. 앱을 열어 목적지를 검색하세요."
         }
@@ -496,6 +524,117 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.notify(2001, notification)
+    }
+
+    private fun isHolidayOrBirthdayCalendar(calendarName: String, ownerAccount: String): Boolean {
+        val nameLower = calendarName.lowercase(Locale.ROOT)
+        val ownerLower = ownerAccount.lowercase(Locale.ROOT)
+        if (ownerLower.contains("#holiday@group.v.calendar.google.com")) return true
+        if (ownerLower.contains("#contacts@group.v.calendar.google.com")) return true
+        val blockedKeywords = listOf("공휴일", "대한민국 휴일", "휴일", "생일", "holiday", "birthday")
+        return blockedKeywords.any { nameLower.contains(it) }
+    }
+
+    private fun readDeviceCalendarEventsJson(daysAhead: Int, excludeHolidays: Boolean): String {
+        val root = JSONObject()
+        val arr = JSONArray()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALENDAR)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            root.put("ok", false)
+            root.put("error", "PERMISSION_DENIED")
+            root.put("events", arr)
+            return root.toString()
+        }
+
+        val safeDays = daysAhead.coerceIn(1, 60)
+        val nowMs = System.currentTimeMillis()
+        val startMs = nowMs - 60L * 60L * 1000L // 1시간 전 시작된 일정까지 포함
+        val endMs = nowMs + safeDays.toLong() * 24L * 60L * 60L * 1000L
+
+        val projection = arrayOf(
+            CalendarContract.Instances.EVENT_ID,
+            CalendarContract.Instances.TITLE,
+            CalendarContract.Instances.EVENT_LOCATION,
+            CalendarContract.Instances.BEGIN,
+            CalendarContract.Instances.ALL_DAY,
+            CalendarContract.Instances.CALENDAR_DISPLAY_NAME,
+            CalendarContract.Instances.OWNER_ACCOUNT
+        )
+
+        val localFmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).apply {
+            timeZone = TimeZone.getDefault()
+        }
+        val utcDateFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+        }
+
+        val seenKeys = HashSet<String>()
+        try {
+            CalendarContract.Instances.query(contentResolver, projection, startMs, endMs)?.use { cursor ->
+                val idxEventId = cursor.getColumnIndex(CalendarContract.Instances.EVENT_ID)
+                val idxTitle = cursor.getColumnIndex(CalendarContract.Instances.TITLE)
+                val idxLocation = cursor.getColumnIndex(CalendarContract.Instances.EVENT_LOCATION)
+                val idxBegin = cursor.getColumnIndex(CalendarContract.Instances.BEGIN)
+                val idxAllDay = cursor.getColumnIndex(CalendarContract.Instances.ALL_DAY)
+                val idxCalName = cursor.getColumnIndex(CalendarContract.Instances.CALENDAR_DISPLAY_NAME)
+                val idxOwner = cursor.getColumnIndex(CalendarContract.Instances.OWNER_ACCOUNT)
+
+                while (cursor.moveToNext() && arr.length() < 80) {
+                    val eventId = if (idxEventId >= 0) cursor.getLong(idxEventId) else 0L
+                    val title = if (idxTitle >= 0) (cursor.getString(idxTitle) ?: "").trim() else ""
+                    val location = if (idxLocation >= 0) (cursor.getString(idxLocation) ?: "").trim() else ""
+                    val beginMs = if (idxBegin >= 0) cursor.getLong(idxBegin) else 0L
+                    val allDay = if (idxAllDay >= 0) cursor.getInt(idxAllDay) == 1 else false
+                    val calName = if (idxCalName >= 0) (cursor.getString(idxCalName) ?: "").trim() else ""
+                    val owner = if (idxOwner >= 0) (cursor.getString(idxOwner) ?: "").trim() else ""
+
+                    if (title.isEmpty() && location.isEmpty()) continue
+                    if (excludeHolidays && isHolidayOrBirthdayCalendar(calName, owner)) continue
+
+                    val calKey = "${eventId}_${beginMs}"
+                    if (!seenKeys.add(calKey)) continue
+
+                    val timeStr = if (allDay) {
+                        "${utcDateFmt.format(Date(beginMs))}T09:00"
+                    } else {
+                        localFmt.format(Date(beginMs))
+                    }
+
+                    val item = JSONObject().apply {
+                        put("calKey", calKey)
+                        put("title", title.ifEmpty { location })
+                        put("time", timeStr)
+                        put("place", location)
+                        put("calendarName", calName)
+                        put("allDay", allDay)
+                    }
+                    arr.put(item)
+                }
+            }
+            root.put("ok", true)
+            root.put("events", arr)
+        } catch (e: Exception) {
+            root.put("ok", false)
+            root.put("error", e.message ?: "CALENDAR_QUERY_ERROR")
+            root.put("events", arr)
+        }
+        return root.toString()
+    }
+
+    private fun fetchDeviceCalendarEventsAndNotify(daysAhead: Int, excludeHolidays: Boolean) {
+        Thread {
+            val jsonStr = readDeviceCalendarEventsJson(daysAhead, excludeHolidays)
+            val safeJson = JSONObject.quote(jsonStr)
+            webView.post {
+                if (!isFinishing && !isDestroyed && isTrustedOriginUrl(webView.url)) {
+                    webView.evaluateJavascript(
+                        "if(window.onNativeCalendarEvents){window.onNativeCalendarEvents($safeJson);}",
+                        null
+                    )
+                }
+            }
+        }.start()
     }
 
     private fun getReadableFolderLabel(uriStr: String): String {
@@ -797,6 +936,31 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         @JavascriptInterface
+        fun hasCalendarPermission(): Boolean {
+            return ContextCompat.checkSelfPermission(
+                this@MainActivity,
+                Manifest.permission.READ_CALENDAR
+            ) == PackageManager.PERMISSION_GRANTED
+        }
+
+        @JavascriptInterface
+        fun syncDeviceCalendar(daysAhead: Int, excludeHolidays: Boolean, requestIfNeeded: Boolean) {
+            val safeDays = daysAhead.coerceIn(1, 60)
+            runOnUiThread {
+                if (!isTrustedOriginUrl(webView.url)) return@runOnUiThread
+                if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.READ_CALENDAR)
+                    == PackageManager.PERMISSION_GRANTED
+                ) {
+                    fetchDeviceCalendarEventsAndNotify(safeDays, excludeHolidays)
+                } else if (requestIfNeeded) {
+                    pendingCalendarSyncDays = safeDays
+                    pendingCalendarExcludeHolidays = excludeHolidays
+                    calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun testBluetoothAlert() {
             val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             val title = prefs.getString("next_title", "") ?: ""
@@ -815,3 +979,4 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 }
+
