@@ -617,6 +617,11 @@
       color: #fde047;
       border: 1px solid rgba(250, 204, 21, 0.45);
     }
+    .badge-cal {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
     .item-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
 
     .snap-img {
@@ -794,7 +799,44 @@
           <button class="btn btn-sm btn-soft" onclick="testKakaoSearch()">검색 테스트</button>
         </div>
         <div class="hint">
-          카카오 REST API 키가 기본 탑재되어 있어 전국 모든 <b>업체명·병원·식당·건물명</b>의 정확한 좌표를 즉시 찾아 바로 길안내를 시작합니다.
+          카카오 REST API 키를 1회 입력해 두면 전국 모든 <b>업체명·병원·식당·건물명</b>의 정확한 좌표를 즉시 찾아 바로 길안내를 시작합니다. (키가 없어도 선택한 내비 앱의 자체 검색으로 자동 연결됩니다.)
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px;">
+        <div class="card-title">스마트폰 캘린더 자동 연동</div>
+        <span class="badge badge-kakao" id="calSyncStatusBadge">확인 중</span>
+      </div>
+      <div class="stack">
+        <div class="row-between">
+          <span style="font-size:13px;">앱 실행 시 자동 동기화</span>
+          <div class="seg">
+            <button id="calAutoOnBtn" onclick="setCalAutoSync(true)">켜기</button>
+            <button id="calAutoOffBtn" onclick="setCalAutoSync(false)">끄기</button>
+          </div>
+        </div>
+        <div class="row-between">
+          <span style="font-size:13px;">공휴일 · 생일 자동 제외</span>
+          <div class="seg">
+            <button id="calHolOnBtn" onclick="setCalExcludeHolidays(true)">켜기</button>
+            <button id="calHolOffBtn" onclick="setCalExcludeHolidays(false)">끄기</button>
+          </div>
+        </div>
+        <div class="row-between">
+          <span style="font-size:13px;">불러올 기간</span>
+          <select id="calDaysSelect" onchange="saveCalDaysAhead()" style="width:auto; min-width:110px;">
+            <option value="7">향후 7일</option>
+            <option value="14">향후 14일</option>
+            <option value="30">향후 30일</option>
+          </select>
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-sm btn-primary" onclick="syncPhoneCalendar(true)">지금 캘린더 불러오기</button>
+        </div>
+        <div class="hint">
+          내 스마트폰에 연결된 <b>구글 캘린더(음성비서 일정 포함)</b>를 기기 내부에서만 안전하게 읽어옵니다. 외부 서버로 전송되지 않으며, 다른 사용자와 일정이 절대 섞이지 않습니다.
         </div>
       </div>
     </div>
@@ -921,7 +963,8 @@
       <div class="card">
         <div class="row-between" style="margin-bottom:10px;">
           <div class="card-title">내 약속 일정</div>
-          <div class="row">
+          <div class="row" style="gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+            <button class="btn btn-sm btn-soft" onclick="syncPhoneCalendar(true)" title="내 폰 구글 캘린더 일정 동기화">캘린더 동기화</button>
             <button class="btn btn-sm btn-soft" onclick="startVoice('schedule')">
               <svg class="ico" style="width:14px;height:14px;"><use href="#ico-mic"></use></svg>말로 입력
             </button>
@@ -1176,6 +1219,7 @@ let editingScheduleId = null;
 let isSettingsOpen = false;
 let isMainFavExpanded = false;
 let isTabFavExpanded = false;
+let lastCalendarSyncUserInitiated = false;
 let geocodeCache = loadGeocodeCache();
 
 const defaultState = {
@@ -1191,6 +1235,9 @@ const defaultState = {
     btKeyword: "",
     confirmBeforeNavi: true,
     kakaoApiKey: "",
+    calAutoSync: true,
+    calExcludeHolidays: true,
+    calDaysAhead: 14,
     gdriveEnabled: false,
     gdriveUrl: "",
     localFolderEnabled: false,
@@ -1696,6 +1743,165 @@ function setGdriveEnabled(v) { state.settings.gdriveEnabled = v; saveState(); re
 function saveGdriveUrl() { state.settings.gdriveUrl = document.getElementById("gdriveUrlInput").value.trim(); saveState(); }
 function setLocalFolderEnabled(v) { state.settings.localFolderEnabled = v; saveState(); renderSettings(); }
 
+/* ========== 스마트폰 내장 캘린더(구글 캘린더 포함) 로컬 동기화 ========== */
+function setCalAutoSync(v) {
+  state.settings.calAutoSync = !!v;
+  saveState();
+  renderSettings();
+  if (v) {
+    syncPhoneCalendar(true);
+  } else {
+    showToast("앱 실행 시 캘린더 자동 동기화를 껐습니다.");
+  }
+}
+
+function setCalExcludeHolidays(v) {
+  state.settings.calExcludeHolidays = !!v;
+  saveState();
+  renderSettings();
+  if (window.AndroidBridge && AndroidBridge.hasCalendarPermission && AndroidBridge.hasCalendarPermission()) {
+    syncPhoneCalendar(false);
+  }
+}
+
+function saveCalDaysAhead() {
+  const el = document.getElementById("calDaysSelect");
+  const days = Math.min(60, Math.max(1, Number(el ? el.value : 14) || 14));
+  state.settings.calDaysAhead = days;
+  saveState();
+  if (window.AndroidBridge && AndroidBridge.hasCalendarPermission && AndroidBridge.hasCalendarPermission()) {
+    syncPhoneCalendar(false);
+  }
+}
+
+function renderCalendarSyncStatus() {
+  const badge = document.getElementById("calSyncStatusBadge");
+  if (!badge) return;
+  if (!(window.AndroidBridge && AndroidBridge.syncDeviceCalendar)) {
+    badge.textContent = "최신 앱(APK) 필요";
+    badge.className = "badge badge-kakao";
+    return;
+  }
+  const granted = !!(AndroidBridge.hasCalendarPermission && AndroidBridge.hasCalendarPermission());
+  if (granted) {
+    badge.textContent = "권한 연결됨";
+    badge.className = "badge badge-cal";
+  } else {
+    badge.textContent = "권한 허용 필요";
+    badge.className = "badge badge-kakao";
+  }
+}
+
+function syncPhoneCalendar(userInitiated) {
+  if (!(window.AndroidBridge && AndroidBridge.syncDeviceCalendar)) {
+    if (userInitiated) {
+      showToast("스마트폰 캘린더 자동 연동은 최신 안드로이드 앱(APK)에서 사용할 수 있습니다.");
+    }
+    return;
+  }
+  lastCalendarSyncUserInitiated = !!userInitiated;
+  const days = Number(state.settings.calDaysAhead || 14);
+  const excludeHolidays = state.settings.calExcludeHolidays !== false;
+  if (userInitiated) {
+    showToast("내 폰의 구글 캘린더 일정을 불러오는 중...");
+  }
+  AndroidBridge.syncDeviceCalendar(days, excludeHolidays, !!userInitiated);
+}
+
+window.onNativeCalendarPermissionDenied = function () {
+  renderCalendarSyncStatus();
+  showToast("캘린더 권한이 거부되었습니다. 설정에서 언제든 다시 허용할 수 있습니다.");
+};
+
+window.onNativeCalendarEvents = function (jsonStr) {
+  try {
+    const data = typeof jsonStr === "string" ? JSON.parse(jsonStr) : jsonStr;
+    if (!data || !data.ok) {
+      if (lastCalendarSyncUserInitiated) {
+        showToast("캘린더 일정을 불러오지 못했습니다.");
+      }
+      renderCalendarSyncStatus();
+      return;
+    }
+
+    const incoming = Array.isArray(data.events) ? data.events : [];
+    const existingCalMap = {};
+    state.schedules.forEach((s) => {
+      if (s.fromCalendar && s.calKey) {
+        existingCalMap[s.calKey] = s;
+      }
+    });
+
+    // 수동 등록 일정 및 사용자가 직접 수정한 예정 캘린더 일정은 그대로 보존
+    const manualSchedules = state.schedules.filter((s) => !s.fromCalendar);
+    const nowMs = Date.now();
+    const incomingKeys = new Set();
+
+    const syncedSchedules = incoming.map((ev, idx) => {
+      const calKey = String(ev.calKey || `${ev.title}_${ev.time}_${idx}`);
+      incomingKeys.add(calKey);
+      const prev = existingCalMap[calKey];
+      const rawPlace = String(ev.place || "").trim();
+
+      // 사용자가 목적지를 직접 수정해 둔 경우 그 목적지와 좌표를 보존
+      let finalPlace = rawPlace;
+      let lat = null;
+      let lng = null;
+      if (prev && prev.userEdited) {
+        finalPlace = prev.place || rawPlace;
+        lat = prev.lat ?? null;
+        lng = prev.lng ?? null;
+      } else if (finalPlace) {
+        // 카카오 API 무료 한도 보호를 위해 동기화 시에는 외부 API 호출 없이 즐겨찾기/기존 좌표만 재사용
+        const matchedFav = state.favorites.find((f) => f.name === finalPlace || f.address === finalPlace);
+        if (matchedFav && matchedFav.lat && matchedFav.lng) {
+          lat = matchedFav.lat;
+          lng = matchedFav.lng;
+        } else if (prev && prev.place === finalPlace && prev.lat && prev.lng) {
+          lat = prev.lat;
+          lng = prev.lng;
+        }
+      }
+
+      return {
+        id: prev ? prev.id : Date.now() + idx + 1,
+        calKey,
+        fromCalendar: true,
+        calendarName: String(ev.calendarName || "구글 캘린더"),
+        userEdited: !!(prev && prev.userEdited),
+        title: String(ev.title || rawPlace || "일정"),
+        time: String(ev.time || ""),
+        place: finalPlace,
+        lat,
+        lng,
+        createdAt: prev ? prev.createdAt : new Date().toLocaleString("ko-KR")
+      };
+    });
+
+    // 사용자가 직접 수정한 캘린더 일정 중 아직 다가오지 않은 일정이 동기화 범위 밖이라도 보존
+    const keptEdited = state.schedules.filter(
+      (s) => s.fromCalendar && s.userEdited && s.calKey && !incomingKeys.has(s.calKey) && parseScheduleMs(s.time) >= nowMs
+    );
+
+    state.schedules = manualSchedules.concat(syncedSchedules, keptEdited);
+    saveState();
+    renderSchedules();
+    renderSettings();
+
+    if (lastCalendarSyncUserInitiated) {
+      showToast(syncedSchedules.length > 0
+        ? `스마트폰 캘린더 일정 ${syncedSchedules.length}건을 동기화했습니다.`
+        : `향후 ${Number(state.settings.calDaysAhead || 14)}일 이내 등록된 캘린더 일정이 없습니다.`);
+    }
+  } catch (e) {
+    if (lastCalendarSyncUserInitiated) {
+      showToast("캘린더 데이터 처리 중 오류가 발생했습니다.");
+    }
+  } finally {
+    lastCalendarSyncUserInitiated = false;
+  }
+};
+
 function pickLocalFolder() {
   if (window.AndroidBridge && AndroidBridge.pickLocalFolder) {
     AndroidBridge.pickLocalFolder();
@@ -2091,7 +2297,8 @@ async function saveScheduleForm() {
         time,
         place: targetPlace,
         lat,
-        lng
+        lng,
+        userEdited: state.schedules[idx].fromCalendar ? true : state.schedules[idx].userEdited
       });
       savedItem = state.schedules[idx];
     }
@@ -2231,7 +2438,7 @@ async function findFavCoordByText() {
   document.getElementById("favCoordStatus").textContent = "좌표 찾는 중...";
   const list = await geocodePlaces(addr, { forceNominatim: true });
   if (!list.length) {
-    document.getElementById("favCoordStatus").textContent = "좌표를 찾지 못했습니다. (카카오 개발자 사이트에서 [카카오맵] 사용 설정을 ON으로 켜주세요)";
+    document.getElementById("favCoordStatus").textContent = "좌표를 찾지 못했습니다. (설정에서 카카오 API 키를 등록하면 모든 업체명을 찾을 수 있습니다)";
     return;
   }
   pendingFavLat = list[0].lat;
@@ -2563,9 +2770,15 @@ function renderSettings() {
     document.getElementById(offId).className = !val ? "off" : "";
   };
   setSeg("confirmOnBtn", "confirmOffBtn", s.confirmBeforeNavi);
+  setSeg("calAutoOnBtn", "calAutoOffBtn", s.calAutoSync !== false);
+  setSeg("calHolOnBtn", "calHolOffBtn", s.calExcludeHolidays !== false);
   setSeg("btOnBtn", "btOffBtn", s.btAuto);
   setSeg("gdOnBtn", "gdOffBtn", s.gdriveEnabled);
   setSeg("lfOnBtn", "lfOffBtn", s.localFolderEnabled);
+
+  const calDaysEl = document.getElementById("calDaysSelect");
+  if (calDaysEl) calDaysEl.value = String(s.calDaysAhead || 14);
+  renderCalendarSyncStatus();
 
   document.getElementById("kakaoApiKeyInput").value = s.kakaoApiKey || "";
   renderKakaoKeyStatus();
@@ -2636,21 +2849,25 @@ function renderSchedules() {
   }
   el.innerHTML = state.schedules.map((s) => {
     const isNext = next && next.id === s.id;
+    const hasPlace = !!(s.place && String(s.place).trim());
     return `
       <div class="item ${isNext ? "item-next" : ""}">
         <div>
           ${isNext ? `<span class="badge badge-next">다음 일정</span> ` : ""}
+          ${s.fromCalendar ? `<span class="badge badge-cal">캘린더</span> ` : ""}
           <span class="badge">${esc(formatScheduleTime(s.time))}</span>
-          ${s.lat && s.lng ? ` <span class="badge badge-gps">바로 길안내</span>` : ""}
+          ${hasPlace && s.lat && s.lng ? ` <span class="badge badge-gps">바로 길안내</span>` : ""}
         </div>
         <div class="row-between" style="margin-top:6px;">
           <div class="item-title grow">${esc(s.title)}</div>
           <button class="btn btn-xs btn-blue-soft" onclick="startEditSchedule(${s.id})">수정</button>
         </div>
-        <div class="hint" style="margin-top:3px;">목적지: ${esc(s.place)}</div>
+        <div class="hint" style="margin-top:3px;">목적지: ${hasPlace ? esc(s.place) : "미지정 (수정에서 추가 가능)"}</div>
         <div class="item-actions">
-          <button class="btn btn-sm btn-coral" onclick="requestNavi('${escJs(s.place)}', ${s.lat ?? "null"}, ${s.lng ?? "null"})">길찾기</button>
-          <button class="btn btn-sm" onclick="addFavorite('${escJs(s.title)}', '${escJs(s.place)}', ${s.lat ?? "null"}, ${s.lng ?? "null"})">주소록 저장</button>
+          ${hasPlace
+            ? `<button class="btn btn-sm btn-coral" onclick="requestNavi('${escJs(s.place)}', ${s.lat ?? "null"}, ${s.lng ?? "null"})">길찾기</button>
+               <button class="btn btn-sm" onclick="addFavorite('${escJs(s.title)}', '${escJs(s.place)}', ${s.lat ?? "null"}, ${s.lng ?? "null"})">주소록 저장</button>`
+            : `<button class="btn btn-sm btn-soft" onclick="startEditSchedule(${s.id})">목적지 추가</button>`}
           <button class="btn btn-sm btn-danger-soft" onclick="deleteSchedule(${s.id})">삭제</button>
         </div>
       </div>`;
@@ -2776,6 +2993,9 @@ function renderAll() {
 
 document.getElementById("logDate").value = todayYmd();
 renderAll();
+if (state.settings.calAutoSync !== false && window.AndroidBridge && AndroidBridge.hasCalendarPermission && AndroidBridge.hasCalendarPermission()) {
+  syncPhoneCalendar(false);
+}
 </script>
 </body>
 </html>
