@@ -790,22 +790,6 @@
 
     <div class="card">
       <div class="row-between" style="margin-bottom:10px;">
-        <div class="card-title">카카오맵 업체·시설명 정밀 검색</div>
-        <span class="badge badge-kakao" id="kakaoKeyStatusBadge">미설정</span>
-      </div>
-      <div class="stack">
-        <div class="row">
-          <input id="kakaoApiKeyInput" class="grow" placeholder="카카오 REST API 키 붙여넣기 (선택)" oninput="saveKakaoApiKey()" />
-          <button class="btn btn-sm btn-soft" onclick="testKakaoSearch()">검색 테스트</button>
-        </div>
-        <div class="hint">
-          카카오 REST API 키를 1회 입력해 두면 전국 모든 <b>업체명·병원·식당·건물명</b>의 정확한 좌표를 즉시 찾아 바로 길안내를 시작합니다. (키가 없어도 선택한 내비 앱의 자체 검색으로 자동 연결됩니다.)
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row-between" style="margin-bottom:10px;">
         <div class="card-title">스마트폰 캘린더 자동 연동</div>
         <span class="badge badge-kakao" id="calSyncStatusBadge">확인 중</span>
       </div>
@@ -1693,52 +1677,6 @@ window.onBluetoothAlertOpened = function () {
 function setConfirmBeforeNavi(v) { state.settings.confirmBeforeNavi = v; saveState(); renderSettings(); }
 function setBtAuto(v) { state.settings.btAuto = v; saveState(); renderSettings(); showToast(v ? "차량 블루투스 자동 알림을 켰습니다." : "차량 블루투스 자동 알림을 껐습니다."); }
 function saveBtKeyword() { state.settings.btKeyword = document.getElementById("btKeywordInput").value.trim(); saveState(); renderBtStrip(); }
-function saveKakaoApiKey() {
-  state.settings.kakaoApiKey = document.getElementById("kakaoApiKeyInput").value.trim();
-  saveState();
-  renderKakaoKeyStatus();
-}
-function renderKakaoKeyStatus() {
-  const badge = document.getElementById("kakaoKeyStatusBadge");
-  if (!badge) return;
-  const activeKey = getActiveKakaoApiKey();
-  if (activeKey) {
-    badge.textContent = "카카오맵 연동됨";
-    badge.className = "badge";
-  } else {
-    badge.textContent = "내비 직접검색 모드";
-    badge.className = "badge badge-kakao";
-  }
-}
-async function testKakaoSearch() {
-  saveKakaoApiKey();
-  const key = getActiveKakaoApiKey();
-  if (!key) {
-    return showToast("먼저 카카오 REST API 키를 입력해 주세요.");
-  }
-  showToast("카카오맵 업체명 검색 테스트 중...");
-  try {
-    const res = await fetch(`https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent("서울역")}&size=1`, {
-      headers: { Authorization: `KakaoAK ${key}` }
-    });
-    if (!res.ok) {
-      const errText = await res.text();
-      if (errText.includes("OPEN_MAP_AND_LOCAL")) {
-        return showToast("카카오 개발자 사이트 좌측 메뉴 [카카오맵] -> [사용 설정]을 ON(활성화)으로 켜주세요!");
-      }
-      return showToast("키 확인 필요: 카카오 REST API 키를 확인해 주세요.");
-    }
-    const data = await res.json();
-    if (Array.isArray(data.documents) && data.documents.length > 0) {
-      const d = data.documents[0];
-      showToast(`정상 작동 확인! (${d.place_name} · ${Number(d.y).toFixed(4)}, ${Number(d.x).toFixed(4)})`);
-    } else {
-      showToast("응답은 정상이나 검색 결과가 없습니다.");
-    }
-  } catch (e) {
-    showToast("네트워크 연결을 확인해 주세요.");
-  }
-}
 function setGdriveEnabled(v) { state.settings.gdriveEnabled = v; saveState(); renderSettings(); }
 function saveGdriveUrl() { state.settings.gdriveUrl = document.getElementById("gdriveUrlInput").value.trim(); saveState(); }
 function setLocalFolderEnabled(v) { state.settings.localFolderEnabled = v; saveState(); renderSettings(); }
@@ -2780,8 +2718,6 @@ function renderSettings() {
   if (calDaysEl) calDaysEl.value = String(s.calDaysAhead || 14);
   renderCalendarSyncStatus();
 
-  document.getElementById("kakaoApiKeyInput").value = s.kakaoApiKey || "";
-  renderKakaoKeyStatus();
   document.getElementById("btKeywordInput").value = s.btKeyword || "";
   document.getElementById("gdriveUrlInput").value = s.gdriveUrl || "";
   if (window.AndroidBridge && AndroidBridge.getLocalFolderName) {
