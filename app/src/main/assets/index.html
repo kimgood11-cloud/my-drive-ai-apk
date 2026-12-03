@@ -6,28 +6,28 @@
   <title>마이 드라이브 AI</title>
   <style>
     :root {
-      --bg-top: #0a0e17;
-      --bg-mid: #101624;
-      --bg-bot: #161019;
-      --surface: #161d2b;
-      --surface-soft: #1e2738;
-      --line: rgba(255, 255, 255, 0.09);
-      --text: #f3f6fc;
-      --text-sub: #b3c0d4;
-      --text-muted: #78879e;
-      --primary: #00e676;
-      --primary-hover: #00c853;
-      --primary-tint: rgba(0, 230, 118, 0.14);
-      --coral: #ff2a2a;
-      --coral-dark: #d50000;
-      --coral-shadow: #7a0000;
-      --coral-tint: rgba(255, 42, 42, 0.16);
-      --coral-border: rgba(255, 77, 77, 0.45);
-      --accent-blue: #38bdf8;
-      --accent-blue-tint: rgba(56, 189, 248, 0.16);
-      --danger: #ff5252;
-      --danger-tint: rgba(255, 82, 82, 0.16);
-      --shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+      --bg-top: #F2F4F7;
+      --bg-mid: #ECEFF4;
+      --bg-bot: #F2F4F7;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --line: #E5E8EB;
+      --text: #191F28;
+      --text-sub: #4E5968;
+      --text-muted: #6B7684;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-tint: rgba(5, 150, 105, 0.11);
+      --coral: #2563EB;
+      --coral-dark: #1D4ED8;
+      --coral-shadow: #1E40AF;
+      --coral-tint: rgba(37, 99, 235, 0.10);
+      --coral-border: rgba(37, 99, 235, 0.35);
+      --accent-blue: #2563EB;
+      --accent-blue-tint: rgba(37, 99, 235, 0.10);
+      --danger: #E11D48;
+      --danger-tint: rgba(225, 29, 72, 0.10);
+      --shadow: 0 6px 20px rgba(25, 31, 40, 0.06), 0 1px 3px rgba(25, 31, 40, 0.04);
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 9px;
@@ -43,13 +43,13 @@
       background-image:
         repeating-linear-gradient(
           135deg,
-          rgba(255, 255, 255, 0.018) 0px,
-          rgba(255, 255, 255, 0.018) 2px,
+          rgba(25, 31, 40, 0.022) 0px,
+          rgba(25, 31, 40, 0.022) 2px,
           transparent 2px,
-          transparent 10px
+          transparent 11px
         ),
-        radial-gradient(circle at 88% 8%, rgba(255, 42, 42, 0.18) 0%, transparent 45%),
-        radial-gradient(circle at 12% 28%, rgba(0, 230, 118, 0.11) 0%, transparent 48%),
+        radial-gradient(circle at 90% 6%, rgba(37, 99, 235, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 10% 26%, rgba(5, 150, 105, 0.07) 0%, transparent 45%),
         linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
       background-attachment: fixed;
       color: var(--text);
@@ -58,56 +58,55 @@
       line-height: 1.45;
       letter-spacing: -0.015em;
       -webkit-font-smoothing: antialiased;
-      color-scheme: dark;
+      color-scheme: light;
     }
 
     .wrap { max-width: 640px; margin: 0 auto; }
     .hidden { display: none !important; }
 
-    /* 상단 1줄 헤더: 레이싱 콕핏 대시보드 */
+    /* 상단 1줄 헤더: 라이트 레이싱 콕핏 대시보드 */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       padding: 6px 4px 12px;
-      margin-bottom: 4px;
-      border-bottom: 1px solid rgba(255, 42, 42, 0.25);
+      margin-bottom: 6px;
+      border-bottom: 1.5px solid #E2E8F0;
       position: relative;
     }
     .topbar::after {
       content: "";
       position: absolute;
       left: 0;
-      bottom: -1px;
-      width: 110px;
-      height: 2px;
-      background: linear-gradient(90deg, #ff2a2a 0%, #ff9100 70%, transparent 100%);
-      box-shadow: 0 0 10px rgba(255, 42, 42, 0.8);
+      bottom: -1.5px;
+      width: 124px;
+      height: 3px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #2563EB 0%, #059669 70%, transparent 100%);
     }
     .brand {
       font-size: 18.5px;
       font-weight: 900;
       font-style: italic;
-      color: #ffffff;
-      letter-spacing: -0.02em;
+      color: var(--text);
+      letter-spacing: -0.025em;
       white-space: nowrap;
       display: flex;
       align-items: center;
       gap: 9px;
-      text-shadow: 0 2px 10px rgba(255, 42, 42, 0.35);
     }
     .brand-badge {
       width: 28px;
       height: 28px;
       border-radius: 8px;
       transform: skewX(-10deg);
-      background: linear-gradient(135deg, #ff2a2a 0%, #ff6d00 100%);
-      box-shadow: 0 0 12px rgba(255, 42, 42, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.4);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
+      color: #FFFFFF;
       flex-shrink: 0;
     }
     .brand-badge svg {
@@ -116,9 +115,9 @@
 
     /* 공통 버튼 */
     .btn {
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: #232d40;
-      color: #e2e8f4;
+      border: 1px solid #D5DCE4;
+      background: #FFFFFF;
+      color: var(--text);
       border-radius: var(--radius-md);
       padding: 9px 13px;
       font-size: 13.5px;
@@ -130,66 +129,73 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
+      box-shadow: 0 1px 2px rgba(25, 31, 40, 0.05);
       transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
     }
-    .btn:active { transform: scale(0.96); }
+    .btn:active { transform: scale(0.96); background: #F2F4F7; }
+    /* 일정·추가 버튼 (#059669 에메랄드 레이싱 스타일) */
     .btn-primary {
-      border: 1px solid rgba(0, 230, 118, 0.5);
-      background: linear-gradient(180deg, #00d66c 0%, #009e4f 100%);
-      color: #04160c;
+      border: 1px solid #047857;
+      background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+      color: #FFFFFF;
       font-weight: 800;
-      box-shadow: 0 3px 0 #005c2d, 0 5px 14px rgba(0, 230, 118, 0.28);
+      box-shadow: 0 2.5px 0 #065F46, 0 4px 12px rgba(5, 150, 105, 0.24);
     }
     .btn-primary:active {
       transform: translateY(2px);
-      box-shadow: 0 1px 0 #005c2d, 0 2px 6px rgba(0, 230, 118, 0.22);
+      box-shadow: 0 1px 0 #065F46, 0 2px 5px rgba(5, 150, 105, 0.2);
     }
-    /* START ENGINE 스타일 레이싱 레드 버튼 */
+    /* START ENGINE 스타일 핵심 출발 버튼 (#2563EB 로열 블루) */
     .btn-coral {
-      border: 1px solid rgba(255, 120, 120, 0.55);
+      border: 1px solid #1D4ED8;
       background:
         repeating-linear-gradient(
           -45deg,
-          rgba(255, 255, 255, 0.06) 0px,
-          rgba(255, 255, 255, 0.06) 6px,
+          rgba(255, 255, 255, 0.08) 0px,
+          rgba(255, 255, 255, 0.08) 6px,
           transparent 6px,
           transparent 12px
         ),
-        linear-gradient(180deg, #ff3838 0%, #c90000 100%);
-      color: #ffffff;
+        linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+      color: #FFFFFF;
       font-weight: 800;
       letter-spacing: 0.01em;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-      box-shadow: 0 3px 0 var(--coral-shadow), 0 6px 16px rgba(255, 42, 42, 0.42);
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 3px 0 var(--coral-shadow), 0 6px 14px rgba(37, 99, 235, 0.30);
     }
     .btn-coral:active {
       transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--coral-shadow), 0 2px 6px rgba(255, 42, 42, 0.3);
+      box-shadow: 0 1px 0 var(--coral-shadow), 0 2px 6px rgba(37, 99, 235, 0.22);
     }
     .btn-coral-soft {
-      background: rgba(255, 42, 42, 0.14);
-      color: #ff7a7a;
-      border: 1px solid rgba(255, 77, 77, 0.42);
+      background: rgba(37, 99, 235, 0.10);
+      color: #1D4ED8;
+      border: 1px solid rgba(37, 99, 235, 0.28);
+      box-shadow: none;
     }
     .btn-soft {
-      background: rgba(0, 230, 118, 0.14);
-      color: #39ff98;
-      border: 1px solid rgba(0, 230, 118, 0.35);
+      background: rgba(5, 150, 105, 0.10);
+      color: #047857;
+      border: 1px solid rgba(5, 150, 105, 0.28);
+      box-shadow: none;
     }
     .btn-blue-soft {
-      background: var(--accent-blue-tint);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(37, 99, 235, 0.10);
+      color: #2563EB;
+      border: 1px solid rgba(37, 99, 235, 0.28);
+      box-shadow: none;
     }
+    /* 삭제·긴급 알림 전용 (#E11D48 제한적 사용) */
     .btn-danger-soft {
-      background: var(--danger-tint);
-      color: #ff8080;
-      border: 1px solid rgba(255, 82, 82, 0.35);
+      background: rgba(225, 29, 72, 0.09);
+      color: #E11D48;
+      border: 1px solid rgba(225, 29, 72, 0.28);
+      box-shadow: none;
     }
     .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: var(--radius-sm); box-shadow: none; }
     .btn-xs { padding: 5px 8px; font-size: 11.5px; border-radius: 8px; box-shadow: none; }
-    .btn-sm.btn-primary { box-shadow: 0 2px 8px rgba(0, 230, 118, 0.25); }
-    .btn-sm.btn-coral { box-shadow: 0 2px 10px rgba(255, 42, 42, 0.38); }
+    .btn-sm.btn-primary { box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22); }
+    .btn-sm.btn-coral { box-shadow: 0 2px 8px rgba(37, 99, 235, 0.26); }
     .btn-full { width: 100%; text-align: center; padding: 11px 14px; font-size: 14px; }
 
     /* 마이크 아이콘 버튼 */
@@ -197,18 +203,17 @@
       width: 40px;
       height: 40px;
       padding: 0;
-      border: 1px solid rgba(0, 230, 118, 0.38);
+      border: 1px solid rgba(5, 150, 105, 0.32);
       border-radius: var(--radius-md);
-      background: rgba(0, 230, 118, 0.14);
-      color: #00e676;
+      background: rgba(5, 150, 105, 0.10);
+      color: #059669;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       cursor: pointer;
-      box-shadow: inset 0 0 8px rgba(0, 230, 118, 0.15);
     }
-    .btn-mic:active { background: rgba(0, 230, 118, 0.28); transform: scale(0.95); }
+    .btn-mic:active { background: rgba(5, 150, 105, 0.2); transform: scale(0.95); }
     .ico {
       width: 17px;
       height: 17px;
@@ -223,37 +228,37 @@
     /* 토스트 */
     .toast {
       display: none;
-      background: linear-gradient(90deg, #1b2436 0%, #271824 100%);
-      color: #ffffff;
-      border: 1px solid rgba(255, 77, 77, 0.5);
-      border-left: 4px solid #ff2a2a;
+      background: #191F28;
+      color: #FFFFFF;
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      border-left: 4px solid #2563EB;
       padding: 11px 14px;
       border-radius: 12px;
       margin-bottom: 10px;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 8px 22px rgba(25, 31, 40, 0.20);
     }
     .toast.show { display: block; }
 
-    /* 1줄 블루투스 상태바: RPM 게이지 / 텔레메트리 LED 스타일 */
+    /* 1줄 블루투스 상태바: 라이트 텔레메트리 LED 스타일 (#059669) */
     @keyframes btPulse {
-      0% { box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.65), 0 0 8px #00e676; }
-      70% { box-shadow: 0 0 0 7px rgba(0, 230, 118, 0), 0 0 12px #00e676; }
-      100% { box-shadow: 0 0 0 0 rgba(0, 230, 118, 0), 0 0 8px #00e676; }
+      0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.55), 0 0 6px rgba(5, 150, 105, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(5, 150, 105, 0), 0 0 10px rgba(5, 150, 105, 0.4); }
+      100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0), 0 0 6px rgba(5, 150, 105, 0.7); }
     }
     .bt-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: linear-gradient(90deg, rgba(20, 28, 43, 0.96) 0%, rgba(28, 38, 56, 0.96) 100%);
-      border: 1px solid rgba(0, 230, 118, 0.28);
-      border-left: 3.5px solid #00e676;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-left: 4px solid #059669;
       border-radius: 14px;
       padding: 8px 10px 8px 12px;
       margin-bottom: 11px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--shadow);
     }
     .bt-status-tap {
       display: flex;
@@ -267,17 +272,17 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: #64748b;
+      background: #94A3B8;
       flex-shrink: 0;
     }
     .bt-dot.on {
-      background: #00e676;
+      background: #059669;
       animation: btPulse 2s infinite;
     }
     .bt-status-text {
       font-size: 12.5px;
       font-weight: 700;
-      color: #d5e2f2;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -286,21 +291,21 @@
     /* 입력 요소 */
     input, select, textarea {
       width: 100%;
-      background: #0e1420;
+      background: #F8FAFC;
       color: var(--text);
-      border: 1.5px solid #2b384e;
+      border: 1.5px solid #D5DCE4;
       border-radius: var(--radius-md);
       padding: 10px 12px;
       font-size: 14px;
       font-family: inherit;
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
-    input::placeholder, textarea::placeholder { color: var(--text-muted); }
+    input::placeholder, textarea::placeholder { color: #8B95A1; }
     input:focus, select:focus, textarea:focus {
       outline: none;
-      background: #121a2a;
+      background: #FFFFFF;
       border-color: var(--coral);
-      box-shadow: 0 0 0 3px rgba(255, 42, 42, 0.18);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
     textarea { min-height: 76px; resize: vertical; }
 
@@ -310,14 +315,14 @@
     .row-between { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
     .grow { flex: 1; min-width: 0; }
     .stack { display: flex; flex-direction: column; gap: 8px; }
-    .hint { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+    .hint { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
     .field-label { font-size: 12px; font-weight: 700; color: var(--text-sub); margin: 2px 0 -4px 2px; }
 
     /* 캡슐 스위치 */
     .seg {
       display: inline-flex;
-      background: #0d131f;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #EEF2F6;
+      border: 1px solid #DDE3EA;
       padding: 3px;
       border-radius: 10px;
       flex-shrink: 0;
@@ -334,21 +339,20 @@
       cursor: pointer;
     }
     .seg button.on {
-      background: linear-gradient(180deg, #00d66c 0%, #009e4f 100%);
-      color: #03170b;
-      box-shadow: 0 0 10px rgba(0, 230, 118, 0.35);
+      background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.28);
     }
     .seg button.off {
-      background: linear-gradient(180deg, #ff3838 0%, #c90000 100%);
-      color: #ffffff;
-      box-shadow: 0 0 10px rgba(255, 42, 42, 0.35);
+      background: linear-gradient(180deg, #F43F5E 0%, #E11D48 100%);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(225, 29, 72, 0.25);
     }
 
-    /* 공통 카드: 카본 메탈릭 패널 */
+    /* 공통 카드: 순백색 + 연한 그림자 + 레이싱 스포츠 계기판 포인트 */
     .card {
-      background: linear-gradient(160deg, rgba(25, 33, 48, 0.96) 0%, rgba(18, 24, 36, 0.96) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--surface);
+      border: 1px solid #E5E8EB;
       border-radius: var(--radius-lg);
       padding: 15px;
       margin-bottom: 12px;
@@ -360,7 +364,7 @@
     .card-title {
       font-size: 15px;
       font-weight: 800;
-      color: #ffffff;
+      color: var(--text);
       margin: 0;
       letter-spacing: -0.02em;
       display: flex;
@@ -374,16 +378,15 @@
       height: 15px;
       border-radius: 2px;
       transform: skewX(-14deg);
-      background: linear-gradient(180deg, #ff2a2a 0%, #ff9100 100%);
-      box-shadow: 0 0 8px rgba(255, 42, 42, 0.6);
+      background: linear-gradient(180deg, #2563EB 0%, #059669 100%);
     }
     .sub-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--surface-soft);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #F8FAFC;
+      border: 1px solid #E5E8EB;
       border-radius: var(--radius-md);
       padding: 9px 12px;
       margin-bottom: 10px;
@@ -392,19 +395,19 @@
     /* 접고 펼치는 입력 폼 박스 */
     .form-drawer {
       display: none;
-      background: #121926;
-      border: 1px solid rgba(255, 77, 77, 0.35);
+      background: #F8FAFC;
+      border: 1px solid rgba(37, 99, 235, 0.28);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 12px;
     }
     .form-drawer.open { display: block; }
     .form-drawer.editing {
-      border: 1.5px solid var(--accent-blue);
-      background: #101b2d;
+      border: 1.5px solid #2563EB;
+      background: #EFF6FF;
     }
 
-    /* 내비 선택: 기어 모드 셀렉터 스타일 */
+    /* 내비 선택: 레이싱 기어 모드 셀렉터 스타일 */
     .navi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -414,9 +417,9 @@
     .navi-btn {
       padding: 10px 4px;
       border-radius: 11px;
-      border: 1px solid #2b384e;
-      background: #111723;
-      color: #8fa0b8;
+      border: 1.5px solid #E2E8F0;
+      background: #F8FAFC;
+      color: var(--text-muted);
       font-weight: 700;
       font-size: 13px;
       white-space: nowrap;
@@ -425,28 +428,28 @@
     }
     .navi-btn:active { transform: scale(0.97); }
     .navi-btn.active.naver {
-      background: linear-gradient(180deg, #00e676 0%, #00a854 100%);
-      border-color: #69f0ae;
-      color: #03180c;
+      background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+      border-color: #059669;
+      color: #FFFFFF;
       font-weight: 900;
-      box-shadow: 0 3px 0 #006130, 0 0 15px rgba(0, 230, 118, 0.4);
+      box-shadow: 0 3px 0 #065F46, 0 5px 12px rgba(5, 150, 105, 0.28);
     }
     .navi-btn.active.kakao {
-      background: linear-gradient(180deg, #ffe54c 0%, #f5b400 100%);
-      border-color: #fff176;
-      color: #261900;
+      background: linear-gradient(180deg, #FEE500 0%, #FACC15 100%);
+      border-color: #EAB308;
+      color: #191F28;
       font-weight: 900;
-      box-shadow: 0 3px 0 #996e00, 0 0 15px rgba(250, 204, 21, 0.4);
+      box-shadow: 0 3px 0 #CA8A04, 0 5px 12px rgba(234, 179, 8, 0.28);
     }
     .navi-btn.active.tmap {
-      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-      border-color: #7dd3fc;
-      color: #ffffff;
+      background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+      border-color: #1D4ED8;
+      color: #FFFFFF;
       font-weight: 900;
-      box-shadow: 0 3px 0 #075985, 0 0 15px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 3px 0 #1E40AF, 0 5px 12px rgba(37, 99, 235, 0.28);
     }
 
-    /* 상단 대표 주소: 패들 시프트 메탈 배지 스타일 · 글자 잘림 완화 */
+    /* 상단 대표 주소: 라이트 패들 시프트 메탈 배지 스타일 */
     .pinned-strip {
       display: flex;
       align-items: center;
@@ -462,10 +465,10 @@
     .pinned-pill {
       flex: 0 0 auto;
       max-width: 112px;
-      background: linear-gradient(180deg, #273247 0%, #1a2232 100%);
-      border: 1px solid rgba(255, 90, 75, 0.55);
-      border-left: 3px solid #ff3838;
-      color: #ffdfdc;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F2F6FC 100%);
+      border: 1px solid rgba(37, 99, 235, 0.28);
+      border-left: 3px solid #2563EB;
+      color: #1E3A8A;
       border-radius: 999px;
       padding: 5px 11px;
       font-size: 12px;
@@ -477,13 +480,13 @@
       overflow: hidden;
       text-overflow: ellipsis;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      box-shadow: 0 2px 6px rgba(25, 31, 40, 0.06);
       transition: transform 0.1s ease, border-color 0.1s ease;
     }
     .pinned-pill:active {
       transform: translateY(1px);
-      background: #331c24;
-      border-color: #ff2a2a;
+      background: #EFF6FF;
+      border-color: #2563EB;
     }
 
     /* 압축 펼침 버튼 (나머지 자주 가는 주소) */
@@ -495,16 +498,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #1d2638;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #dbe4f3;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      color: var(--text);
       border-radius: 10px;
       padding: 8px 12px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
     }
-    .fav-collapse-btn:active { background: #273248; }
+    .fav-collapse-btn:active { background: #EEF2F6; }
     .fav-dropdown-list {
       margin-top: 6px;
       display: flex;
@@ -516,8 +519,8 @@
     .fav-dropdown-item {
       width: 100%;
       text-align: left;
-      background: #141c2b;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #FFFFFF;
+      border: 1px solid #E5E8EB;
       border-radius: 10px;
       padding: 8px 10px;
       cursor: pointer;
@@ -526,7 +529,7 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .fav-dropdown-item:active { background: rgba(255, 42, 42, 0.16); border-color: var(--coral); }
+    .fav-dropdown-item:active { background: #EFF6FF; border-color: var(--coral); }
     .fav-dropdown-name {
       font-size: 13px;
       font-weight: 700;
@@ -557,32 +560,32 @@
       margin: 0;
       font-size: 16px;
       font-weight: 800;
-      color: #ffffff;
+      color: var(--text);
     }
 
     /* 탭 패널 */
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* 리스트 아이템: 레이싱 랩타임 보드 스타일 */
+    /* 리스트 아이템: 라이트 레이싱 랩타임 보드 스타일 */
     .item {
-      background: var(--surface-soft);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-left: 3px solid #3b4b66;
+      background: #F8FAFC;
+      border: 1px solid #E5E8EB;
+      border-left: 3.5px solid #CBD5E1;
       border-radius: 13px;
       padding: 12px;
       margin-top: 9px;
     }
     .item-next {
-      background: linear-gradient(135deg, rgba(40, 22, 30, 0.95) 0%, rgba(24, 33, 48, 0.98) 100%);
-      border: 1px solid rgba(255, 68, 68, 0.48);
-      border-left: 4px solid #ff2a2a;
-      box-shadow: 0 4px 16px rgba(255, 42, 42, 0.18);
+      background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%);
+      border: 1px solid rgba(37, 99, 235, 0.32);
+      border-left: 4px solid #2563EB;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.10);
     }
     .item-title {
       font-size: 15px;
       font-weight: 800;
-      color: #ffffff;
+      color: var(--text);
     }
     .badge {
       display: inline-block;
@@ -590,37 +593,37 @@
       border-radius: 6px;
       font-size: 11.5px;
       font-weight: 700;
-      background: rgba(0, 230, 118, 0.15);
-      color: #4efc9d;
-      border: 1px solid rgba(0, 230, 118, 0.3);
+      background: rgba(5, 150, 105, 0.11);
+      color: #047857;
+      border: 1px solid rgba(5, 150, 105, 0.25);
       white-space: nowrap;
     }
     .badge-next {
-      background: linear-gradient(90deg, #ff2a2a 0%, #ff6d00 100%);
-      color: #ffffff;
+      background: linear-gradient(90deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
       border: 0;
       font-weight: 800;
-      box-shadow: 0 0 10px rgba(255, 42, 42, 0.45);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.30);
     }
     .badge-pin {
-      background: rgba(255, 42, 42, 0.18);
-      color: #ff8a80;
-      border: 1px solid rgba(255, 77, 77, 0.35);
+      background: rgba(37, 99, 235, 0.10);
+      color: #1D4ED8;
+      border: 1px solid rgba(37, 99, 235, 0.26);
     }
     .badge-gps {
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(37, 99, 235, 0.10);
+      color: #2563EB;
+      border: 1px solid rgba(37, 99, 235, 0.26);
     }
     .badge-kakao {
-      background: rgba(250, 204, 21, 0.2);
-      color: #fde047;
-      border: 1px solid rgba(250, 204, 21, 0.45);
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FDE68A;
     }
     .badge-cal {
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: rgba(5, 150, 105, 0.12);
+      color: #059669;
+      border: 1px solid rgba(5, 150, 105, 0.28);
     }
     .item-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
 
@@ -630,20 +633,20 @@
       object-fit: cover;
       border-radius: 12px;
       margin-top: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid #E5E8EB;
     }
 
-    /* 하단 고정 내비게이션 바: 다크 콕핏 독(Dock) */
+    /* 하단 고정 내비게이션 바: 라이트 콕핏 독(Dock) */
     .bottom-nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 900;
-      background: rgba(12, 17, 27, 0.96);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(12px);
-      border-top: 1px solid rgba(255, 42, 42, 0.28);
-      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
+      border-top: 1px solid #E2E8F0;
+      box-shadow: 0 -4px 18px rgba(25, 31, 40, 0.06);
       padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
     }
     .bottom-nav-inner {
@@ -656,7 +659,7 @@
     .nav-item {
       border: 1px solid transparent;
       background: transparent;
-      color: #7c8da6;
+      color: var(--text-muted);
       padding: 7px 2px 6px;
       border-radius: 12px;
       display: flex;
@@ -680,34 +683,33 @@
       stroke-linejoin: round;
     }
     .nav-item.active {
-      background: linear-gradient(180deg, rgba(255, 42, 42, 0.22) 0%, rgba(255, 109, 0, 0.12) 100%);
-      border-color: rgba(255, 68, 68, 0.45);
-      color: #ff6b6b;
+      background: rgba(37, 99, 235, 0.10);
+      border-color: rgba(37, 99, 235, 0.26);
+      color: #2563EB;
       font-weight: 800;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
     /* 모달 */
     .cand-btn {
       width: 100%;
       text-align: left;
-      background: var(--surface-soft);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-left: 3px solid #ff3838;
+      background: #F8FAFC;
+      border: 1px solid #E5E8EB;
+      border-left: 3.5px solid #2563EB;
       border-radius: 11px;
       padding: 10px 12px;
       margin-top: 6px;
       cursor: pointer;
     }
-    .cand-btn:active { background: var(--coral-tint); border-color: var(--coral); }
+    .cand-btn:active { background: #EFF6FF; border-color: #2563EB; }
     .cand-name { font-size: 13.5px; font-weight: 800; color: var(--text); }
-    .cand-sub { font-size: 11.5px; color: var(--text-sub); margin-top: 2px; }
+    .cand-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
 
     .modal-bg {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 14, 0.72);
+      background: rgba(25, 31, 40, 0.48);
       backdrop-filter: blur(4px);
       z-index: 999;
       align-items: center;
@@ -720,11 +722,12 @@
       max-width: 390px;
       max-height: 85vh;
       overflow-y: auto;
-      background: #171f2e;
-      border: 1px solid rgba(255, 77, 77, 0.4);
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-top: 3px solid #2563EB;
       border-radius: 18px;
       padding: 20px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 18px 40px rgba(25, 31, 40, 0.18);
     }
   </style>
 </head>
@@ -2895,7 +2898,7 @@ function renderSnaps() {
 
 function renderLogs() {
   const totalCost = state.logs.reduce((sum, l) => sum + Number(l.cost || 0), 0);
-  document.getElementById("logSummary").innerHTML = `<span>총 ${state.logs.length}건</span><span style="color:#ff7a7a;">누적 ${totalCost.toLocaleString()}원</span>`;
+  document.getElementById("logSummary").innerHTML = `<span>총 ${state.logs.length}건</span><span style="color:#2563EB; font-weight:800;">누적 ${totalCost.toLocaleString()}원</span>`;
   const el = document.getElementById("logList");
   if (!state.logs.length) {
     el.innerHTML = `<div class="hint" style="padding:4px 2px;">기록된 장부 내역이 없습니다.</div>`;
