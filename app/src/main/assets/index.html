@@ -6,12 +6,12 @@
   <title>마이 드라이브 AI</title>
   <style>
     :root {
-      --bg-top: #F2F4F7;
-      --bg-mid: #ECEFF4;
-      --bg-bot: #F2F4F7;
+      --bg-top: #E6ECF4;
+      --bg-mid: #E1E8F2;
+      --bg-bot: #E6ECF4;
       --surface: #FFFFFF;
-      --surface-soft: #F8FAFC;
-      --line: #E5E8EB;
+      --surface-soft: #F7F9FC;
+      --line: #DDE4EE;
       --text: #191F28;
       --text-sub: #4E5968;
       --text-muted: #6B7684;
@@ -25,9 +25,17 @@
       --coral-border: rgba(37, 99, 235, 0.35);
       --accent-blue: #2563EB;
       --accent-blue-tint: rgba(37, 99, 235, 0.10);
+      --amber: #D97706;
+      --amber-tint: rgba(217, 119, 6, 0.11);
+      --indigo: #4F46E5;
+      --indigo-tint: rgba(79, 70, 229, 0.10);
+      --violet: #7C3AED;
+      --violet-tint: rgba(124, 58, 237, 0.11);
+      --teal: #0D9488;
+      --teal-tint: rgba(13, 148, 136, 0.11);
       --danger: #E11D48;
       --danger-tint: rgba(225, 29, 72, 0.10);
-      --shadow: 0 6px 20px rgba(25, 31, 40, 0.06), 0 1px 3px rgba(25, 31, 40, 0.04);
+      --shadow: 0 6px 20px rgba(25, 31, 40, 0.08), 0 1px 3px rgba(25, 31, 40, 0.05);
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 9px;
@@ -185,6 +193,18 @@
       background: rgba(37, 99, 235, 0.10);
       color: #2563EB;
       border: 1px solid rgba(37, 99, 235, 0.28);
+      box-shadow: none;
+    }
+    .btn-amber-soft {
+      background: var(--amber-tint);
+      color: #B45309;
+      border: 1px solid rgba(217, 119, 6, 0.32);
+      box-shadow: none;
+    }
+    .btn-violet-soft {
+      background: var(--violet-tint);
+      color: #6D28D9;
+      border: 1px solid rgba(124, 58, 237, 0.30);
       box-shadow: none;
     }
     /* 삭제·긴급 알림 전용 (#E11D48 제한적 사용) */
@@ -351,16 +371,102 @@
       box-shadow: 0 2px 6px rgba(225, 29, 72, 0.25);
     }
 
-    /* 공통 카드: 순백색 + 연한 그림자 + 레이싱 스포츠 계기판 포인트 */
+    /* 공통 카드: 순백색 + 입체 그림자 + 주제별 시그니처 상단 띠 */
     .card {
       background: var(--surface);
-      border: 1px solid #E5E8EB;
+      border: 1px solid var(--line);
       border-radius: var(--radius-lg);
       padding: 15px;
-      margin-bottom: 12px;
+      margin-bottom: 13px;
       box-shadow: var(--shadow);
       position: relative;
       overflow: hidden;
+    }
+    /* 핵심 내비 출발 카드: 투톤 딥 네이비 레이싱 콕핏 */
+    .card-cockpit {
+      background: linear-gradient(155deg, #121B2E 0%, #1C2942 100%);
+      border: 1px solid rgba(59, 130, 246, 0.38);
+      border-top: 3.5px solid #2563EB;
+      color: #F8FAFC;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
+    }
+    .card-cockpit .navi-btn {
+      background: rgba(15, 23, 42, 0.65);
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #CBD5E1;
+    }
+    .card-cockpit input {
+      background: rgba(15, 23, 42, 0.72);
+      border-color: rgba(148, 163, 184, 0.32);
+      color: #FFFFFF;
+    }
+    .card-cockpit input::placeholder { color: #94A3B8; }
+    .card-cockpit input:focus {
+      background: #0F172A;
+      border-color: #60A5FA;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.28);
+    }
+    .card-cockpit .btn-mic {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #34D399;
+    }
+    .card-cockpit .pinned-pill {
+      background: linear-gradient(180deg, #253450 0%, #1B2740 100%);
+      border-color: rgba(96, 165, 250, 0.45);
+      border-left: 3px solid #3B82F6;
+      color: #E0F2FE;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+    .card-cockpit .fav-collapse-btn {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(148, 163, 184, 0.24);
+      color: #E2E8F0;
+    }
+    .card-cockpit .fav-dropdown-item {
+      background: rgba(15, 23, 42, 0.85);
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+    .card-cockpit .fav-dropdown-name { color: #F8FAFC; }
+    .card-cockpit .fav-dropdown-addr { color: #94A3B8; }
+
+    /* 주제별 시그니처 컬러 구분 */
+    .card-schedule { border-top: 3.5px solid #059669; }
+    .card-schedule .card-title::before { background: linear-gradient(180deg, #10B981 0%, #059669 100%); }
+
+    .card-memo { border-top: 3.5px solid #D97706; }
+    .card-memo .card-title::before { background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%); }
+
+    .card-address { border-top: 3.5px solid #4F46E5; }
+    .card-address .card-title::before { background: linear-gradient(180deg, #6366F1 0%, #4F46E5 100%); }
+
+    .card-snap { border-top: 3.5px solid #7C3AED; }
+    .card-snap .card-title::before { background: linear-gradient(180deg, #8B5CF6 0%, #7C3AED 100%); }
+
+    .card-log { border-top: 3.5px solid #0D9488; }
+    .card-log .card-title::before { background: linear-gradient(180deg, #14B8A6 0%, #0D9488 100%); }
+
+    /* 이후 일정 스크롤 펼침 박스 */
+    .schedule-later-wrap {
+      margin-top: 10px;
+    }
+    .schedule-scroll-box {
+      margin-top: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .schedule-section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #047857;
+      background: rgba(5, 150, 105, 0.10);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 4px;
     }
     .card-head { margin-bottom: 10px; }
     .card-title {
@@ -746,6 +852,66 @@
       padding: 20px;
       box-shadow: 0 18px 40px rgba(25, 31, 40, 0.18);
     }
+
+    /* ========== 야간 운전 다크 모드 (body.dark-mode) ========== */
+    body.dark-mode {
+      --bg-top: #0B1120;
+      --bg-mid: #0F172A;
+      --bg-bot: #0B1120;
+      --surface: #151F32;
+      --surface-soft: #1C2942;
+      --line: rgba(148, 163, 184, 0.16);
+      --text: #F1F5F9;
+      --text-sub: #CBD5E1;
+      --text-muted: #94A3B8;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+      background-image:
+        repeating-linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 2px,
+          transparent 2px,
+          transparent 11px
+        ),
+        radial-gradient(circle at 90% 6%, rgba(37, 99, 235, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 10% 26%, rgba(5, 150, 105, 0.12) 0%, transparent 48%),
+        linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+    }
+    body.dark-mode .topbar { border-bottom-color: rgba(148, 163, 184, 0.18); }
+    body.dark-mode .btn { background: #1E293B; border-color: rgba(148, 163, 184, 0.22); color: #E2E8F0; }
+    body.dark-mode .btn:active { background: #27354C; }
+    body.dark-mode .btn-soft { background: rgba(16, 185, 129, 0.16); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.35); }
+    body.dark-mode .btn-blue-soft,
+    body.dark-mode .btn-coral-soft { background: rgba(59, 130, 246, 0.16); color: #93C5FD; border-color: rgba(59, 130, 246, 0.35); }
+    body.dark-mode .btn-amber-soft { background: rgba(245, 158, 11, 0.16); color: #FCD34D; border-color: rgba(245, 158, 11, 0.35); }
+    body.dark-mode .btn-violet-soft { background: rgba(139, 92, 246, 0.18); color: #C4B5FD; border-color: rgba(139, 92, 246, 0.38); }
+    body.dark-mode .btn-danger-soft { background: rgba(244, 63, 94, 0.16); color: #FDA4AF; border-color: rgba(244, 63, 94, 0.35); }
+    body.dark-mode .bt-strip { background: #151F32; border-color: rgba(16, 185, 129, 0.28); }
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea { background: #0E1627; border-color: #2B3B55; color: #F1F5F9; }
+    body.dark-mode input:focus,
+    body.dark-mode select:focus,
+    body.dark-mode textarea:focus { background: #111C31; border-color: #60A5FA; }
+    body.dark-mode .seg { background: #0E1627; border-color: rgba(148, 163, 184, 0.18); }
+    body.dark-mode .sub-strip,
+    body.dark-mode .form-drawer { background: #111A2C; border-color: rgba(148, 163, 184, 0.2); }
+    body.dark-mode .form-drawer.editing { background: #13223A; border-color: #3B82F6; }
+    body.dark-mode .item { background: #1B273F; border-color: rgba(148, 163, 184, 0.16); border-left-color: #475569; }
+    body.dark-mode .item-next { background: linear-gradient(135deg, #172554 0%, #1B273F 100%); border-color: rgba(96, 165, 250, 0.45); border-left-color: #3B82F6; }
+    body.dark-mode .badge { background: rgba(16, 185, 129, 0.16); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.32); }
+    body.dark-mode .badge-pin,
+    body.dark-mode .badge-gps { background: rgba(59, 130, 246, 0.16); color: #93C5FD; border-color: rgba(59, 130, 246, 0.32); }
+    body.dark-mode .badge-cal { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.38); }
+    body.dark-mode .badge-kakao { background: rgba(250, 204, 21, 0.18); color: #FDE047; border-color: rgba(250, 204, 21, 0.38); }
+    body.dark-mode .fav-collapse-btn { background: #1B273F; border-color: rgba(148, 163, 184, 0.2); color: #E2E8F0; }
+    body.dark-mode .fav-dropdown-item { background: #111A2C; border-color: rgba(148, 163, 184, 0.18); }
+    body.dark-mode .bottom-nav { background: rgba(11, 17, 32, 0.95); border-top-color: rgba(148, 163, 184, 0.18); }
+    body.dark-mode .nav-item.active { background: rgba(59, 130, 246, 0.18); border-color: rgba(96, 165, 250, 0.38); color: #93C5FD; }
+    body.dark-mode .cand-btn { background: #1B273F; border-color: rgba(148, 163, 184, 0.2); }
+    body.dark-mode .modal-box { background: #151F32; border-color: rgba(148, 163, 184, 0.22); }
+    body.dark-mode .schedule-section-tag { color: #6EE7B7; background: rgba(16, 185, 129, 0.16); }
   </style>
 </head>
 <body>
@@ -796,7 +962,10 @@
       </span>
       마이 드라이브 AI
     </div>
-    <button class="btn btn-coral-soft btn-sm" id="toggleSettingsBtn" onclick="toggleSettings()">설정 · 백업</button>
+    <div class="row" style="gap:6px;">
+      <button class="btn btn-sm" id="themeToggleBtn" onclick="toggleTheme()">🌙 야간</button>
+      <button class="btn btn-coral-soft btn-sm" id="toggleSettingsBtn" onclick="toggleSettings()">설정</button>
+    </div>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -942,11 +1111,11 @@
         <span class="bt-dot" id="btStatusDot"></span>
         <span class="bt-status-text" id="btStatusText">블루투스 알림 꺼짐 · 눌러서 설정</span>
       </div>
-      <button class="btn btn-sm btn-soft" onclick="speakNextSchedule()">일정 듣기</button>
+      <button class="btn btn-sm btn-soft" onclick="speakNextSchedule()">오늘 브리핑</button>
     </div>
 
     <!-- 핵심 출발 카드 -->
-    <div class="card">
+    <div class="card card-cockpit">
       <div class="navi-grid">
         <button class="navi-btn naver" id="navi-naver" onclick="selectNavi('naver')">네이버 지도</button>
         <button class="navi-btn kakao" id="navi-kakao" onclick="selectNavi('kakao')">카카오내비</button>
@@ -964,7 +1133,7 @@
 
     <!-- ① 일정 · 음성 탭 -->
     <div class="tab-panel active" id="panel-schedule">
-      <div class="card">
+      <div class="card card-schedule">
         <div class="row-between" style="margin-bottom:9px;">
           <div class="card-title">내 약속 일정</div>
           <button class="btn btn-sm btn-primary" id="toggleSchFormBtn" onclick="toggleForm('schedule')">+ 추가</button>
@@ -1006,11 +1175,11 @@
         <div id="scheduleList"></div>
       </div>
 
-      <div class="card">
+      <div class="card card-memo">
         <div class="row-between" style="margin-bottom:10px;">
           <div class="card-title">운전 중 음성 메모</div>
           <div class="row">
-            <button class="btn btn-sm btn-soft" onclick="startVoice('memo')">
+            <button class="btn btn-sm btn-amber-soft" onclick="startVoice('memo')">
               <svg class="ico" style="width:14px;height:14px;"><use href="#ico-mic"></use></svg>음성 메모
             </button>
             <button class="btn btn-sm" onclick="toggleForm('memo')">+ 쓰기</button>
@@ -1033,7 +1202,7 @@
 
     <!-- ② 주소록 탭 -->
     <div class="tab-panel" id="panel-address">
-      <div class="card">
+      <div class="card card-address">
         <div class="row-between" style="margin-bottom:10px;">
           <div class="card-title">자주 가는 주소록</div>
           <button class="btn btn-sm btn-primary" onclick="toggleForm('address')">+ 주소 추가</button>
@@ -1079,7 +1248,7 @@
 
     <!-- ③ 주차 스냅 탭 -->
     <div class="tab-panel" id="panel-snap">
-      <div class="card">
+      <div class="card card-snap">
         <div class="row-between" style="margin-bottom:10px;">
           <div class="row">
             <div class="card-title">주차 · 외출 스냅</div>
@@ -1128,7 +1297,7 @@
 
     <!-- ④ 내 차 장부 탭 -->
     <div class="tab-panel" id="panel-log">
-      <div class="card">
+      <div class="card card-log">
         <div class="row-between" style="margin-bottom:10px;">
           <div class="card-title">내 차 장부</div>
           <button class="btn btn-sm btn-primary" onclick="toggleForm('log')">+ 장부 기록</button>
@@ -1223,6 +1392,7 @@ let editingScheduleId = null;
 let isSettingsOpen = false;
 let isMainFavExpanded = false;
 let isTabFavExpanded = false;
+let isLaterSchedulesExpanded = false;
 let lastCalendarSyncUserInitiated = false;
 let geocodeCache = loadGeocodeCache();
 
@@ -1235,6 +1405,7 @@ const defaultState = {
   logs: [],
   settings: {
     navi: "naver",
+    theme: "light",
     btAuto: false,
     btKeyword: "",
     confirmBeforeNavi: true,
@@ -1885,15 +2056,51 @@ function testBluetooth() {
   }
 }
 
+function applyTheme() {
+  const isDark = state.settings.theme === "dark";
+  document.body.classList.toggle("dark-mode", isDark);
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) {
+    btn.textContent = isDark ? "☀️ 주간" : "🌙 야간";
+  }
+}
+
+function toggleTheme() {
+  vibrate(18);
+  state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
+  saveState();
+  applyTheme();
+  showToast(state.settings.theme === "dark" ? "야간 운전 다크 모드로 전환했습니다." : "주간 라이트 모드로 전환했습니다.");
+}
+
 function speakNextSchedule() {
-  const next = getNextSchedule();
-  if (!next) {
+  sortSchedulesChronologically();
+  if (!state.schedules.length) {
     const msg = "등록된 일정이 없습니다.";
     showToast(msg);
     speak(msg);
     return;
   }
-  const msg = `총 ${state.schedules.length}건의 일정이 있습니다. 가장 가까운 일정은 ${formatScheduleTimeForSpeech(next.time)}, ${next.title}, 목적지는 ${next.place || "미지정"} 입니다.`;
+
+  const today = todayYmd();
+  const todayList = state.schedules.filter((s) => String(s.time || "").startsWith(today));
+
+  if (todayList.length > 0) {
+    const summaryParts = todayList.slice(0, 6).map((s, idx) => {
+      const timeSpoken = formatScheduleTimeForSpeech(s.time);
+      const placeSpoken = s.place ? `, 목적지는 ${s.place}` : "";
+      return `${idx + 1}번, ${timeSpoken}, ${s.title}${placeSpoken}`;
+    });
+    const extra = todayList.length > 6 ? ` 외 ${todayList.length - 6}건이 더 있습니다.` : ".";
+    const msg = `오늘 일정은 총 ${todayList.length}건입니다. ${summaryParts.join(". ")}${extra}`;
+    showToast(`오늘 일정 ${todayList.length}건을 음성으로 브리핑합니다.`);
+    speak(msg);
+    return;
+  }
+
+  const next = getNextSchedule();
+  const placeText = next && next.place ? `, 목적지는 ${next.place} 입니다.` : " 입니다.";
+  const msg = `오늘 예정된 일정은 없습니다. 가장 가까운 다음 일정은 ${formatScheduleTimeForSpeech(next.time)}, ${next.title}${placeText}`;
   showToast(msg);
   speak(msg);
 }
@@ -2389,6 +2596,55 @@ function deleteMemo(id) {
   renderMemos();
 }
 
+function promoteMemoToSchedule(id) {
+  const memo = state.memos.find((m) => m.id === id);
+  if (!memo) return;
+  vibrate(20);
+  const parsed = parseKoreanScheduleVoice(memo.text || "");
+  const matchedFav = state.favorites.find((f) => f.name === parsed.place || f.address === parsed.place);
+  const newItem = {
+    id: Date.now(),
+    title: parsed.title || memo.text,
+    time: parsed.timeIso || "",
+    place: parsed.place || "",
+    lat: matchedFav && matchedFav.lat ? matchedFav.lat : null,
+    lng: matchedFav && matchedFav.lng ? matchedFav.lng : null,
+    createdAt: new Date().toLocaleString("ko-KR")
+  };
+  state.schedules.push(newItem);
+  saveState();
+  renderSchedules();
+  showToast(`음성 메모를 일정으로 등록했습니다: ${newItem.title}`);
+}
+
+function parseGpsCoords(gpsStr) {
+  const m = String(gpsStr || "").match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lng = Number(m[2]);
+  if (isNaN(lat) || isNaN(lng)) return null;
+  return { lat, lng };
+}
+
+function navigateToSnapGps(id) {
+  const snap = state.snaps.find((s) => s.id === id);
+  if (!snap) return;
+  const coords = parseGpsCoords(snap.gps);
+  if (!coords) {
+    return showToast("이 스냅에는 저장된 GPS 좌표가 없습니다.");
+  }
+  vibrate(20);
+  const label = snap.memo && snap.memo !== "(메모 없음)"
+    ? `내 차 위치 (${snap.memo})`
+    : `내 차 주차 위치 (${snap.folder || "주차위치"})`;
+  requestNavi(label, coords.lat, coords.lng);
+}
+
+function toggleLaterSchedules() {
+  isLaterSchedulesExpanded = !isLaterSchedulesExpanded;
+  renderSchedules();
+}
+
 /* ========== ② 주소록 & 정확 좌표 고정 ========== */
 async function findFavCoordByText() {
   const addr = document.getElementById("favAddr").value.trim() || document.getElementById("favName").value.trim();
@@ -2795,39 +3051,85 @@ function renderPinnedButtons() {
   el.innerHTML = html;
 }
 
+function renderScheduleItemHtml(s, next) {
+  const isNext = next && next.id === s.id;
+  const hasPlace = !!(s.place && String(s.place).trim());
+  return `
+    <div class="item ${isNext ? "item-next" : ""}">
+      <div>
+        ${isNext ? `<span class="badge badge-next">다음 일정</span> ` : ""}
+        ${s.fromCalendar ? `<span class="badge badge-cal">캘린더</span> ` : ""}
+        <span class="badge">${esc(formatScheduleTime(s.time))}</span>
+        ${hasPlace && s.lat && s.lng ? ` <span class="badge badge-gps">바로 길안내</span>` : ""}
+      </div>
+      <div class="row-between" style="margin-top:6px;">
+        <div class="item-title grow">${esc(s.title)}</div>
+        <button class="btn btn-xs btn-blue-soft" onclick="startEditSchedule(${s.id})">수정</button>
+      </div>
+      <div class="hint" style="margin-top:3px;">목적지: ${hasPlace ? esc(s.place) : "미지정 (수정에서 추가 가능)"}</div>
+      <div class="item-actions">
+        ${hasPlace
+          ? `<button class="btn btn-sm btn-coral" onclick="requestNavi('${escJs(s.place)}', ${s.lat ?? "null"}, ${s.lng ?? "null"})">길찾기</button>
+             <button class="btn btn-sm" onclick="addFavorite('${escJs(s.title)}', '${escJs(s.place)}', ${s.lat ?? "null"}, ${s.lng ?? "null"})">주소록 저장</button>`
+          : `<button class="btn btn-sm btn-soft" onclick="startEditSchedule(${s.id})">목적지 추가</button>`}
+        <button class="btn btn-sm btn-danger-soft" onclick="deleteSchedule(${s.id})">삭제</button>
+      </div>
+    </div>`;
+}
+
 function renderSchedules() {
   sortSchedulesChronologically();
   const next = getNextSchedule();
   const el = document.getElementById("scheduleList");
   if (!state.schedules.length) {
-    el.innerHTML = `<div class="hint" style="padding:8px 2px;">등록된 일정이 없습니다. 위의 [말로 입력] 또는 [+ 추가]를 눌러 등록해 보세요.</div>`;
+    el.innerHTML = `<div class="hint" style="padding:8px 2px;">등록된 일정이 없습니다. 위의 [캘린더 동기화], [말로 입력] 또는 [+ 추가]를 눌러 등록해 보세요.</div>`;
     return;
   }
-  el.innerHTML = state.schedules.map((s) => {
-    const isNext = next && next.id === s.id;
-    const hasPlace = !!(s.place && String(s.place).trim());
-    return `
-      <div class="item ${isNext ? "item-next" : ""}">
-        <div>
-          ${isNext ? `<span class="badge badge-next">다음 일정</span> ` : ""}
-          ${s.fromCalendar ? `<span class="badge badge-cal">캘린더</span> ` : ""}
-          <span class="badge">${esc(formatScheduleTime(s.time))}</span>
-          ${hasPlace && s.lat && s.lng ? ` <span class="badge badge-gps">바로 길안내</span>` : ""}
-        </div>
-        <div class="row-between" style="margin-top:6px;">
-          <div class="item-title grow">${esc(s.title)}</div>
-          <button class="btn btn-xs btn-blue-soft" onclick="startEditSchedule(${s.id})">수정</button>
-        </div>
-        <div class="hint" style="margin-top:3px;">목적지: ${hasPlace ? esc(s.place) : "미지정 (수정에서 추가 가능)"}</div>
-        <div class="item-actions">
-          ${hasPlace
-            ? `<button class="btn btn-sm btn-coral" onclick="requestNavi('${escJs(s.place)}', ${s.lat ?? "null"}, ${s.lng ?? "null"})">길찾기</button>
-               <button class="btn btn-sm" onclick="addFavorite('${escJs(s.title)}', '${escJs(s.place)}', ${s.lat ?? "null"}, ${s.lng ?? "null"})">주소록 저장</button>`
-            : `<button class="btn btn-sm btn-soft" onclick="startEditSchedule(${s.id})">목적지 추가</button>`}
-          <button class="btn btn-sm btn-danger-soft" onclick="deleteSchedule(${s.id})">삭제</button>
-        </div>
+
+  const nowDate = new Date();
+  const startOfToday = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate(), 0, 0, 0, 0).getTime();
+  const endOfTomorrow = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() + 1, 23, 59, 59, 999).getTime();
+
+  const nearSchedules = [];
+  const laterSchedules = [];
+
+  state.schedules.forEach((s) => {
+    if (!s.time) {
+      nearSchedules.push(s);
+      return;
+    }
+    const ms = parseScheduleMs(s.time);
+    if (ms >= startOfToday && ms <= endOfTomorrow) {
+      nearSchedules.push(s);
+    } else {
+      laterSchedules.push(s);
+    }
+  });
+
+  let html = "";
+  if (nearSchedules.length) {
+    html += `<div class="schedule-section-tag">오늘 · 내일 일정 (${nearSchedules.length}건)</div>`;
+    html += nearSchedules.map((s) => renderScheduleItemHtml(s, next)).join("");
+  } else {
+    html += `<div class="hint" style="padding:6px 2px;">오늘·내일 예정된 일정이 없습니다.</div>`;
+  }
+
+  if (laterSchedules.length) {
+    html += `
+      <div class="schedule-later-wrap">
+        <button class="fav-collapse-btn" onclick="toggleLaterSchedules()">
+          <span>이후 · 전체 일정 보기 (${laterSchedules.length}건)</span>
+          <span>${isLaterSchedulesExpanded ? "▲" : "▼"}</span>
+        </button>
+        ${isLaterSchedulesExpanded ? `
+          <div class="schedule-scroll-box">
+            ${laterSchedules.map((s) => renderScheduleItemHtml(s, next)).join("")}
+          </div>
+        ` : ""}
       </div>`;
-  }).join("");
+  }
+
+  el.innerHTML = html;
 }
 
 function renderMemos() {
@@ -2840,7 +3142,10 @@ function renderMemos() {
     <div class="item">
       <div class="row-between">
         <span class="hint">${esc(m.createdAt)}</span>
-        <button class="btn btn-sm btn-danger-soft" onclick="deleteMemo(${m.id})">삭제</button>
+        <div class="row" style="gap:5px;">
+          <button class="btn btn-xs btn-amber-soft" onclick="promoteMemoToSchedule(${m.id})">일정 등록</button>
+          <button class="btn btn-xs btn-danger-soft" onclick="deleteMemo(${m.id})">삭제</button>
+        </div>
       </div>
       <div style="margin-top:6px; font-size:13.5px;">${esc(m.text)}</div>
     </div>
@@ -2897,20 +3202,27 @@ function renderSnaps() {
     el.innerHTML = `<div class="hint" style="padding:6px 2px;">저장된 주차 스냅이 없습니다. 위의 [+ 스냅 기록]을 눌러 남겨 보세요.</div>`;
     return;
   }
-  el.innerHTML = state.snaps.map((s) => `
+  el.innerHTML = state.snaps.map((s) => {
+    const hasGps = !!parseGpsCoords(s.gps);
+    return `
     <div class="item">
       <div class="row-between">
         <div>
           <span class="badge">${esc(s.folder)}</span>
           <span class="hint" style="margin-left:6px;">${esc(s.createdAt)}</span>
         </div>
-        <button class="btn btn-sm btn-danger-soft" onclick="deleteSnap(${s.id})">삭제</button>
+        <button class="btn btn-xs btn-danger-soft" onclick="deleteSnap(${s.id})">삭제</button>
       </div>
       <div class="item-title" style="margin-top:6px;">${esc(s.memo)}</div>
       ${s.gps ? `<div class="hint">GPS: ${esc(s.gps)}</div>` : ""}
       ${s.photo ? `<img class="snap-img" src="${s.photo}" />` : ""}
+      ${hasGps ? `
+        <div class="item-actions">
+          <button class="btn btn-sm btn-violet-soft" onclick="navigateToSnapGps(${s.id})">내 차 위치 길찾기</button>
+        </div>` : ""}
     </div>
-  `).join("");
+  `;
+  }).join("");
 }
 
 function renderLogs() {
@@ -2936,6 +3248,7 @@ function renderLogs() {
 }
 
 function renderAll() {
+  applyTheme();
   renderSettings();
   renderNaviButtons();
   renderPinnedButtons();
