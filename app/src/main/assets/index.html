@@ -56,7 +56,9 @@
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       font-size: 14px;
       line-height: 1.45;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+      overflow-wrap: break-word;
       -webkit-font-smoothing: antialiased;
       color-scheme: light;
     }
@@ -192,8 +194,8 @@
       border: 1px solid rgba(225, 29, 72, 0.28);
       box-shadow: none;
     }
-    .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: var(--radius-sm); box-shadow: none; }
-    .btn-xs { padding: 5px 8px; font-size: 11.5px; border-radius: 8px; box-shadow: none; }
+    .btn-sm { padding: 6px 9px; font-size: 12px; border-radius: var(--radius-sm); box-shadow: none; }
+    .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 8px; box-shadow: none; }
     .btn-sm.btn-primary { box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22); }
     .btn-sm.btn-coral { box-shadow: 0 2px 8px rgba(37, 99, 235, 0.26); }
     .btn-full { width: 100%; text-align: center; padding: 11px 14px; font-size: 14px; }
@@ -362,14 +364,27 @@
     }
     .card-head { margin-bottom: 10px; }
     .card-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--text);
       margin: 0;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
+      gap: 6px;
+    }
+    .card-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 7px;
+      margin-bottom: 10px;
+    }
+    .card-action-grid .btn {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 12.5px;
     }
     .card-title::before {
       content: "";
@@ -583,9 +598,11 @@
       box-shadow: 0 4px 14px rgba(37, 99, 235, 0.10);
     }
     .item-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
+      line-height: 1.35;
       color: var(--text);
+      word-break: keep-all;
     }
     .badge {
       display: inline-block;
@@ -948,15 +965,15 @@
     <!-- ① 일정 · 음성 탭 -->
     <div class="tab-panel active" id="panel-schedule">
       <div class="card">
-        <div class="row-between" style="margin-bottom:10px;">
+        <div class="row-between" style="margin-bottom:9px;">
           <div class="card-title">내 약속 일정</div>
-          <div class="row" style="gap:6px; flex-wrap:wrap; justify-content:flex-end;">
-            <button class="btn btn-sm btn-soft" onclick="syncPhoneCalendar(true)" title="내 폰 구글 캘린더 일정 동기화">캘린더 동기화</button>
-            <button class="btn btn-sm btn-soft" onclick="startVoice('schedule')">
-              <svg class="ico" style="width:14px;height:14px;"><use href="#ico-mic"></use></svg>말로 입력
-            </button>
-            <button class="btn btn-sm btn-primary" id="toggleSchFormBtn" onclick="toggleForm('schedule')">+ 추가</button>
-          </div>
+          <button class="btn btn-sm btn-primary" id="toggleSchFormBtn" onclick="toggleForm('schedule')">+ 추가</button>
+        </div>
+        <div class="card-action-grid">
+          <button class="btn btn-sm btn-blue-soft" onclick="syncPhoneCalendar(true)" title="내 폰 구글 캘린더 일정 동기화">캘린더 동기화</button>
+          <button class="btn btn-sm btn-soft" onclick="startVoice('schedule')">
+            <svg class="ico" style="width:14px;height:14px;"><use href="#ico-mic"></use></svg>말로 입력
+          </button>
         </div>
 
         <div class="form-drawer" id="scheduleFormDrawer">
